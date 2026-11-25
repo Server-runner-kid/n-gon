@@ -1,5 +1,5 @@
 /*
- * n-gon multiplayer v10-R (connection fixes: one-way visibility heartbeat + reliable fallback, adaptive smoothing, 30 Hz; v10-Q: title-screen lobby play, community-maps option; v10-L: exit match, save and load whole matches, timers survive title return; v10-K: attack timing, hit particles, single corpse, own choices, companions, host-only start; v10-J: cloak flash, blend modes, host-authoritative difficulty, guest experiment scroll; spectator camera, gravity-flip buttons, host room settings, panel UI; triangle bullets sent as real polygons; flash frames, shared self-spawned pickups, experimental ready gate, 9 KB packet budget, hashed mob roster; spectators removed from the world, real skins mirrored, no duplicate mob-death visuals, touch-to-claim blocks; F stability: packet validation/rate limits/chunking, pruning, invalid-body cleanup; visual mirror, guest mob effects, printed flag, real bullet shapes, cloak fix, spectators non-solid, pilot wave claim, shared experimental mode) / v9-E  (v9-D + match management: host-authoritative level changes, reconnect/late-join parity, duplicate-connection fix, training isolation; combat sync: duplicate-damage guards, mirrored explosions, bullets on the ghost time base, field/immunity visuals; elimination + revival; ordered snapshots; world sync fixes; permission-based joins)
+ * n-gon multiplayer v10-S (game-loop self-repair: errors no longer freeze the guest screen; v10-R: connection fixes: one-way visibility heartbeat + reliable fallback, adaptive smoothing, 30 Hz; v10-Q: title-screen lobby play, community-maps option; v10-L: exit match, save and load whole matches, timers survive title return; v10-K: attack timing, hit particles, single corpse, own choices, companions, host-only start; v10-J: cloak flash, blend modes, host-authoritative difficulty, guest experiment scroll; spectator camera, gravity-flip buttons, host room settings, panel UI; triangle bullets sent as real polygons; flash frames, shared self-spawned pickups, experimental ready gate, 9 KB packet budget, hashed mob roster; spectators removed from the world, real skins mirrored, no duplicate mob-death visuals, touch-to-claim blocks; F stability: packet validation/rate limits/chunking, pruning, invalid-body cleanup; visual mirror, guest mob effects, printed flag, real bullet shapes, cloak fix, spectators non-solid, pilot wave claim, shared experimental mode) / v9-E  (v9-D + match management: host-authoritative level changes, reconnect/late-join parity, duplicate-connection fix, training isolation; combat sync: duplicate-damage guards, mirrored explosions, bullets on the ghost time base, field/immunity visuals; elimination + revival; ordered snapshots; world sync fixes; permission-based joins)
  *
  * Design
  *  - Every client runs its OWN player, guns, techs and fields with the game's normal code.
@@ -3660,6 +3660,7 @@
         // The original game advances one simulation cycle per rendered frame, so selecting
         // 60/45/30 FPS also slows the simulation. This accumulator runs fixed 72 Hz updates
         // and lets requestAnimationFrame render at whatever cadence the display supports.
+        let ngonLoopStats = null;
         (function installFixedRateSimulation() {
             const FIXED_STEP_MS = 1000 / 72;
             let lastFrameTime = null;
@@ -3676,6 +3677,37 @@
             } catch (e) {
                 simulation.fpsInterval = FIXED_STEP_MS;
             }
+
+            let loopFails = 0, loopFailTotal = 0, loopSeen = new Set();
+            const heal = guard('loopHeal', () => {
+                // remove anything the game loop cannot cope with
+                const bad = o => !o || (o.position && !(Number.isFinite(o.position.x) && Number.isFinite(o.position.y))) || (o.vertices && o.vertices.some(v => !Number.isFinite(v.x) || !Number.isFinite(v.y)));
+                for (const arr of [mob, body, bullet, powerUp]) {
+                    for (let i = arr.length - 1; i >= 0; i--) {
+                        const o = arr[i];
+                        if (bad(o)) { try { if (o) Matter.Composite.remove(engine.world, o); } catch (e) { } arr.splice(i, 1); }
+                        else if (arr === mob && typeof o.do !== 'function') o.do = NOOP;
+                    }
+                }
+                const dl = simulation.drawList; if (Array.isArray(dl)) for (let i = dl.length - 1; i >= 0; i--) { const e = dl[i]; if (!e || (typeof e.x === 'number' && !Number.isFinite(e.x))) dl.splice(i, 1); }
+                const ds = simulation.ephemera; if (Array.isArray(ds)) for (let i = ds.length - 1; i >= 0; i--) if (!ds[i]) ds.splice(i, 1);
+            });
+            function handleLoopError(error) {
+                loopFails++; loopFailTotal++;
+                const key = String((error && error.message) || error).slice(0, 80);
+                if (!loopSeen.has(key) && loopSeen.size < 8) {
+                    loopSeen.add(key);
+                    console.warn('[MP] game loop error (kept running):', error);
+                    try { consoleMirror.showError(error); consoleMirror.isShownByLoop = true; } catch (e) { }
+                }
+                try { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; } catch (e) { }   // a half-finished draw leaves the canvas shifted/dimmed = "stuff disappears"
+                if (loopFails === 3 || loopFails === 40) heal();
+                if (loopFails === 90 && hasPeers() && !S.isHost) {      // still broken after ~1.2 s: ask the host to rebuild us on its level
+                    const hp = S.peers.get(S.hostId); if (hp) { try { sendEv({ t: 'resyncReq' }, hp.id); say('game state broke - asking the host to resync you'); } catch (e) { } }
+                }
+                if (loopFails === 200) { try { destroyGhosts(); } catch (e) { } heal(); }
+            }
+            ngonLoopStats = () => ({ fails: loopFails, total: loopFailTotal, kinds: [...loopSeen] });
 
             function fixedRateCycle(timestamp) {
                 if (simulation.paused) {
@@ -3723,10 +3755,11 @@
                         }
                         if (simulation.extraCycles) simulation.timeSkip(simulation.extraCycles);
                         simulation.loop();
+                        loopFails = 0;
                     } catch (error) {
-                        consoleMirror.showError(error);
-                        consoleMirror.isShownByLoop = true;
-                        throw error;
+                        // One bad object must not kill the picture: swallow the error, repair the canvas, and self-heal if it keeps happening.
+                        try { handleLoopError(error); } catch (e2) { }
+                        break;
                     }
                 }
             }
@@ -3752,7 +3785,7 @@
         installVisualMirror();
         startPeer(S.baseName);
         window.ngonMP = {
-            VM, S, H, peers: S.peers, dir, ghosts, mobMap, connect: connectTo, join: joinByName, rename: startPeer, hooks: HOOKS,
+            loopStats: () => (typeof ngonLoopStats === 'function' ? ngonLoopStats() : null), VM, S, H, peers: S.peers, dir, ghosts, mobMap, connect: connectTo, join: joinByName, rename: startPeer, hooks: HOOKS,
             diag() {   // paste the output of ngonMP.diag() if something does not sync in your n-gon build
                 const g = n => { try { return (0, eval)('typeof ' + n); } catch (e) { return 'error'; } };
                 const o = {
