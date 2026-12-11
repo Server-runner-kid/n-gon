@@ -320,18 +320,43 @@
     }
   };
   NM.afterLook = () => { for (const mod of NM.active) if (mod.look) run(mod, "look"); };
-  // n-gon swaps m.draw / m.look for skins and tech, so the wrappers are re-applied whenever they go missing
+  // Hooks. Rules that keep this compatible with other mods (multiplayer.js defines m.draw / m.hold / b.fire as accessor
+  // properties whose setter swaps an internal function: wrapping those with `const o = m.draw; m.draw = wrapper` makes the two
+  // wrappers call each other forever = "Maximum call stack size exceeded" every frame = blank screen).
+  //  1. only ever wrap plain data properties that hold a function; never an accessor
+  //  2. mark our wrapper and re-apply it when n-gon or a tech swaps the function back out
+  //  3. nothing we run may throw into the game's own code
+  const plainFn = (obj, key) => {
+    if (!obj) return false;
+    const d = Object.getOwnPropertyDescriptor(obj, key);
+    return !!d && typeof d.value === "function" && d.writable !== false;
+  };
+  const hookOnce = (obj, key, after) => {
+    if (!plainFn(obj, key)) return false;
+    const o = obj[key];
+    if (o.__nmm) return true;
+    const w = function () {
+      let r;
+      try { r = o.apply(this, arguments); } finally { try { after.call(this); } catch (e) { console.warn("[mod menu]", e); } }
+      return r;
+    };
+    w.__nmm = true;
+    obj[key] = w;
+    return true;
+  };
+  // the per-frame hook runs inside the camera transform after the map, bullets and player are drawn.
+  // b.bulletDraw runs once per normal frame in every n-gon version; drawCircle is the fallback
+  const WORLD_HOOKS = [() => [b, "bulletDraw"], () => [simulation, "drawCircle"]];
   const wrapHooks = () => {
     if (!NM.running || !NM.active.length) return;
-    if (typeof m.draw === "function" && !m.draw.__nmm) {
-      const o = m.draw;
-      const w = function () { const r = o.apply(this, arguments); if (NM.running) { try { NM.world(); } catch (e) { console.warn("[mod menu]", e); } } return r; };
-      w.__nmm = true; m.draw = w;
+    let ok = false;
+    for (const get of WORLD_HOOKS) {
+      const [obj, key] = get();
+      if (obj && obj[key] && obj[key].__nmm) { ok = true; break; }
     }
+    if (!ok) for (const get of WORLD_HOOKS) { const [obj, key] = get(); if (hookOnce(obj, key, function () { if (NM.running) NM.world(); })) break; }
     if (NM.active.some((x) => x.look) && typeof m.look === "function" && !m.look.__nmm) {
-      const o = m.look;
-      const w = function () { const r = o.apply(this, arguments); if (NM.running && !simulation.onTitlePage) { try { NM.afterLook(); } catch (e) {} } return r; };
-      w.__nmm = true; m.look = w;
+      hookOnce(m, "look", function () { if (NM.running && !simulation.onTitlePage) NM.afterLook(); });
     }
   };
   const levelKey = () => { try { return `${level.onLevel}|${level.levelsCleared}`; } catch (e) { return ""; } };
