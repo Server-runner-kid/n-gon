@@ -214,24 +214,96 @@
                 clearReconnects();
                 approvedPeers.clear();
                 try { if (peer) peer.destroy(); } catch (e) { }
+                for (const a of altPeers.splice(0)) { try { a.destroy(); } catch (e) { } }
+                lastAttempt.clear(); altTried.clear(); viaFor.clear(); S.hostDf = null;
             } finally { S.tearing = false; }
             peer = null; S.id = null; S.hostId = null; S.sessionHostId = null; S.isHost = true; S.firstRole = undefined;
         }
-        // ICE: several STUN servers plus public TURN relays (UDP, TCP and TLS on 443) so players behind strict NATs / school / mobile networks can still connect.
-        // A different signalling server can be set once with  localStorage.p2pServer = '{"host":"my.server","port":443,"path":"/","secure":true,"key":"peerjs"}'
-        const ICE = [
-            { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun2.l.google.com:19302', 'stun:stun.cloudflare.com:3478', 'stun:global.stun.twilio.com:3478'] },
+        // ICE: many STUN servers plus public TURN relays (UDP, TCP and TLS on 443) so players behind strict NATs / school / mobile networks can still connect.
+        // Your own TURN account (e.g. free tier from metered.ca / expressturn.com) can be added once in the browser console:
+        //   localStorage.p2pIce = JSON.stringify([{urls:'turn:your.host:443?transport=tcp', username:'u', credential:'p'}])
+        const ICE_BASE = [
+            { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun2.l.google.com:19302', 'stun:stun3.l.google.com:19302', 'stun:stun4.l.google.com:19302'] },
+            { urls: ['stun:stun.cloudflare.com:3478', 'stun:global.stun.twilio.com:3478', 'stun:stun.nextcloud.com:443', 'stun:stun.stunprotocol.org:3478', 'stun:stun.sipgate.net:3478', 'stun:stun.ekiga.net:3478', 'stun:stun.voipbuster.com:3478'] },
             { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp', 'turns:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' },
+            { urls: ['turn:freestun.net:3478', 'turns:freestun.net:5349'], username: 'free', credential: 'free' },
+            { urls: ['turn:global.relay.metered.ca:80', 'turn:global.relay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' },
         ];
-        function peerOpts(debug, attempt) {
-            const o = { debug, config: { iceServers: ICE, iceCandidatePoolSize: 4, sdpSemantics: 'unified-plan' }, pingInterval: 4000 };
-            try {
-                const c = JSON.parse(localStorage.getItem('p2pServer') || 'null');
-                if (c && typeof c.host === 'string' && /^[a-z0-9.\-]{3,100}$/i.test(c.host) && !(attempt > 0 && attempt % 3 === 0)) {     // every third try falls back to the default cloud server
-                    o.host = c.host; o.port = Number(c.port) || 443; o.path = typeof c.path === 'string' ? c.path : '/'; o.secure = c.secure !== false; if (c.key) o.key = String(c.key);
-                }
-            } catch (e) { }
+        function iceList() {
+            const l = ICE_BASE.slice();
+            try { const x = JSON.parse(localStorage.getItem('p2pIce') || 'null'); if (Array.isArray(x)) for (const e of x.slice(0, 8)) if (e && e.urls) l.push({ urls: e.urls, username: e.username, credential: e.credential }); } catch (e) { }
+            return l;
+        }
+        // Signalling servers (peer ids are per server, so a player registers on the two fastest ones: two players always share at least one).
+        // Add your own with localStorage.p2pServers = '[{"host":"my.server","port":443,"path":"/","secure":true,"key":"peerjs"}]'
+        const SERVERS_BASE = [
+            { n: 'PeerJS cloud', host: '0.peerjs.com', port: 443, path: '/', secure: true, key: 'peerjs' },
+            { n: 'peerjs.92k.de', host: 'peerjs.92k.de', port: 443, path: '/', secure: true, key: 'peerjs' },
+        ];
+        function serverList() {
+            const l = SERVERS_BASE.slice();
+            const add = c => { if (c && typeof c.host === 'string' && /^[a-z0-9.\-]{3,100}$/i.test(c.host)) l.push({ n: c.host, host: c.host, port: Number(c.port) || 443, path: typeof c.path === 'string' && /^\/[\w\-\/]*$/.test(c.path) ? (c.path.endsWith('/') ? c.path : c.path + '/') : '/', secure: c.secure !== false, key: String(c.key || 'peerjs').replace(/[^\w\-]/g, '') }); };
+            try { const x = JSON.parse(localStorage.getItem('p2pServers') || 'null'); if (Array.isArray(x)) x.slice(0, 6).forEach(add); } catch (e) { }
+            try { add(JSON.parse(localStorage.getItem('p2pServer') || 'null')); } catch (e) { }
+            return l;
+        }
+        function peerOpts(debug, srv) {
+            const o = { debug, config: { iceServers: iceList(), iceCandidatePoolSize: 4, sdpSemantics: 'unified-plan' }, pingInterval: 4000 };
+            if (srv) { o.host = srv.host; o.port = srv.port; o.path = srv.path; o.secure = srv.secure; o.key = srv.key; }
             return o;
+        }
+        // time a websocket handshake to each signalling server; the fastest become the primary / secondary
+        function probeServers(cb) {
+            const list = serverList(), res = new Map(); let done = false, graceT = null;
+            const finish = () => {
+                if (done) return; done = true; clearTimeout(graceT); clearTimeout(maxT);
+                const ok = list.filter(sv => res.has(sv.host + sv.path) && Number.isFinite(res.get(sv.host + sv.path))).sort((a, b) => res.get(a.host + a.path) - res.get(b.host + b.path));
+                const bad = list.filter(sv => !ok.includes(sv));
+                S.serverMs = Object.fromEntries(list.map(sv => [sv.n, Math.round(res.get(sv.host + sv.path) || -1)]));
+                cb(ok.concat(bad));                                     // unreachable ones stay at the end: they are still retried when the others fail
+            };
+            const maxT = setTimeout(finish, 6500);
+            for (const sv of list) {
+                const key = sv.host + sv.path, t0 = now(); let ws, fin = false;
+                const end = v => { if (fin) return; fin = true; try { ws && ws.close(); } catch (e) { } res.set(key, v); if (Number.isFinite(v) && !graceT) graceT = setTimeout(finish, 700); if (list.every(x => res.has(x.host + x.path))) finish(); };
+                try {
+                    ws = new WebSocket((sv.secure ? 'wss://' : 'ws://') + sv.host + ':' + sv.port + sv.path + 'peerjs?key=' + sv.key + '&id=probe' + (rnd() % 1e9) + '&token=' + (rnd() % 1e9));
+                    ws.onmessage = () => end(now() - t0); ws.onerror = () => end(Infinity); ws.onclose = () => end(Infinity);
+                } catch (e) { end(Infinity); }
+                setTimeout(() => end(Infinity), 6000);
+            }
+        }
+        const altPeers = [], lastAttempt = new Map(), altTried = new Map(), viaFor = new Map();
+        const primarySrv = () => S.primarySrv || serverList()[0];
+        function handleIncoming(c) {
+            if (c.label === 'lobby') { try { c.close(); } catch (e) { } return; }
+            if (c.label === 'mp-control') { handleControl(c); return; }
+            if (c.label === 'dm') { handleDmConn(c); return; }
+            if (!approvedPeers.has(c.peer)) { try { c.close(); } catch (e) { } return; }
+            attach(c, false);
+        }
+        function openAlts(primary) {                                    // same id on the next-fastest server(s), so players on different servers can still find each other
+            const order = (S.serverOrder || []).filter(sv => sv !== primary);
+            const want = Math.min(order.length, order.length >= 3 ? 2 : 1);
+            const gen = peerGen;
+            for (let k = 0; k < want; k++) {
+                const sv = order[k]; let tries = 0;
+                const make = () => {
+                    if (gen !== peerGen || !S.id || S.tearing) return;
+                    let a; try { a = new Peer(S.id, peerOpts(0, sv)); } catch (e) { return; }
+                    a._srv = sv; altPeers.push(a);
+                    a.on('connection', handleIncoming);
+                    a.on('error', e => {
+                        const type = e && e.type;
+                        if (type === 'peer-unavailable') { onUnavailable(e, a); return; }
+                        const i = altPeers.indexOf(a); if (i >= 0) altPeers.splice(i, 1);
+                        try { a.destroy(); } catch (er) { }
+                        if (++tries <= 6) setTimeout(make, Math.min(30000, 4000 * tries));
+                    });
+                    a.on('disconnected', () => { if (!a.destroyed && gen === peerGen) { try { a.reconnect(); } catch (e) { } } });
+                };
+                make();
+            }
         }
         function startPeer(name) {
             const gen = ++peerGen;
@@ -242,8 +314,10 @@
             let attempt = 1, waited = false, netRetry = 0;
             const tryOpen = () => {
                 if (gen !== peerGen) return;
-                const p = new Peer(idFor(S.baseName, attempt), peerOpts(1, netRetry));
-                peer = p; let opened = false;
+                const order = S.serverOrder || serverList();
+                const srv = order[netRetry % order.length];
+                const p = new Peer(idFor(S.baseName, attempt), peerOpts(1, srv));
+                peer = p; p._srv = srv; S.primarySrv = srv; let opened = false;
                 setTimeout(() => {                                   // no answer from the server after 10 s: try again
                     if (gen !== peerGen || opened || peer !== p) return;
                     try { p.destroy(); } catch (er) { }
@@ -254,10 +328,10 @@
                     if (gen !== peerGen) { try { p.destroy(); } catch (e) { } return; }
                     opened = true; S.id = id; S.hostId = id; S.sessionHostId = id; S.firstRole = undefined;
                     S.name = attempt > 1 ? S.baseName + ' ' + attempt : S.baseName;
-                    ui.setId(id); ui.status('online as ' + S.name + (attempt > 1 ? ' (name was taken)' : ''));
-                    refreshRole(); connectLobby();
+                    ui.setId(id); ui.status('online as ' + S.name + (attempt > 1 ? ' (name was taken)' : '') + (srv && S.serverMs && S.serverMs[srv.n] > 0 ? ' · ' + srv.n + ' ' + S.serverMs[srv.n] + ' ms' : ''));
+                    refreshRole(); connectLobby(); openAlts(srv);
                 });
-                p.on('connection', c => { if (c.label === 'lobby') { try { c.close(); } catch (e) { } return; } if (c.label === 'mp-control') { handleControl(c); return; } if (!approvedPeers.has(c.peer)) { try { c.close(); } catch (e) {} return; } attach(c, false); });
+                p.on('connection', handleIncoming);
                 p.on('error', e => {
                     if (gen !== peerGen) return;
                     const type = e && e.type;
@@ -268,7 +342,7 @@
                         else ui.status('could not get a free name, pick another');
                         return;
                     }
-                    if (type === 'peer-unavailable') { onUnavailable(e); return; }
+                    if (type === 'peer-unavailable') { onUnavailable(e, p); return; }
                     if (!opened && ['network', 'server-error', 'socket-error', 'socket-closed', 'disconnected'].includes(type)) {   // the free signalling server is slow or busy: retry quietly instead of showing a raw error
                         try { p.destroy(); } catch (er) { }
                         netRetry++;
@@ -296,9 +370,10 @@
                     }
                 });
             };
-            tryOpen();
+            ui.status('finding the fastest server...');
+            probeServers(order => { if (gen !== peerGen) return; S.serverOrder = order; tryOpen(); });
         }
-        window.addEventListener('beforeunload', () => { S.tearing = true; try { closeLobby(); clearReconnects(); if (peer) peer.destroy(); } catch (e) { } });
+        window.addEventListener('beforeunload', () => { S.tearing = true; try { closeLobby(); clearReconnects(); if (peer) peer.destroy(); for (const a of altPeers) a.destroy(); } catch (e) { } });
 
         const pendingJoin = new Map();
         function joinByName(input) {
@@ -339,13 +414,14 @@
             }, delay);
             reconnectTimers.set(id, timer);
         }
-        function sendControl(target, payload) {
+        function sendControl(target, payload, via) {
             if (!peer || !S.id || !validId(target) || target === S.id) return;
+            lastAttempt.set(target, v => sendControl(target, payload, v));
             let c;
-            try { c = peer.connect(target, { label: 'mp-control', reliable: true }); }
+            try { c = (via || viaFor.get(target) || peer).connect(target, { label: 'mp-control', reliable: true }); }
             catch (e) { ui.status('could not contact that player'); return; }
             let timer = setTimeout(() => { try { c.close(); } catch (e) { } if (!c._mpOpened) ui.notify('Player unreachable', 'No connection after 25 s. A bad network or a strict router can cause this; try again.'); }, 25000);
-            c.on('open', () => { c._mpOpened = true; clearTimeout(timer); timer = setTimeout(() => { try { c.close(); } catch (e) { } }, 120000);   // the other player needs time to click Accept
+            c.on('open', () => { c._mpOpened = true; S._triedVia && S._triedVia.delete(target); if (c.provider) viaFor.set(target, c.provider); clearTimeout(timer); timer = setTimeout(() => { try { c.close(); } catch (e) { } }, 120000);   // the other player needs time to click Accept
                 try { c.send({ ...payload, from: S.id, name: S.name }); } catch (e) { } });
             c.on('data', d => {
                 if (!d || d.t !== 'control-result') return;
@@ -397,11 +473,19 @@
             });
             c.on('error', () => {});
         }
-        function onUnavailable(e) {
+        function onUnavailable(e, from) {
             const message = String((e && e.message) || '');
             const mt = /peer\s+(\S+)/i.exec(message); const id = mt && mt[1];
             if (id === LOBBY_ID || message.includes(LOBBY_ID)) { lobbyMissing(); return; }
             if (!id) { ui.status('player not found'); return; }
+            { // the player may be registered on the other signalling server(s) only: retry the same request there before giving up
+                if (!S._triedVia) S._triedVia = new Map();
+                let t = S._triedVia.get(id); if (!t) S._triedVia.set(id, t = new Set());
+                if (from) t.add(from);
+                const nxt = [peer, ...altPeers].find(a => a && !a.destroyed && a.open && !t.has(a)), fn = lastAttempt.get(id);
+                if (fn && nxt) { t.add(nxt); const sp0 = S.peers.get(id); if (sp0 && !(sp0.ev && sp0.ev.open)) S.peers.delete(id); viaFor.delete(id); fn(nxt); return; }
+                S._triedVia.delete(id);
+            }
             const sp = S.peers.get(id); if (sp && !(sp.ev && sp.ev.open)) S.peers.delete(id);
             if (pendingJoin.has(id)) { const alt = pendingJoin.get(id); pendingJoin.delete(id); connectTo(alt); return; }
             if (approvedPeers.has(id)) { scheduleReconnect(id); return; }
@@ -419,7 +503,7 @@
                 if (!Array.isArray(e) || !validId(e[0])) continue;
                 dir.set(e[0], { id: e[0], name: cleanName(e[1]) || 'player', g: e[2] ? 1 : 0, lc: e[3] | 0, n: e[4] | 0 });
             }
-            ui.refreshDir();
+            ui.refreshDir(); if (dmView) { try { dmView.dir(); } catch (e) { } }
         }
         function connectLobby() {
             if (!peer || !S.id || hub) return;
@@ -455,7 +539,7 @@
             const gen = peerGen;
             let hp;
             hubStarting = true;
-            try { hp = new Peer(LOBBY_ID, peerOpts(0, 0)); } catch (e) { hubStarting = false; scheduleLobby(); return; }
+            try { hp = new Peer(LOBBY_ID, peerOpts(0, primarySrv())); } catch (e) { hubStarting = false; scheduleLobby(); return; }
             const users = new Map(), conns = new Map(); let dirty = false, timer = null, up = false, beat = 0;
             const api = {
                 peer: hp,
@@ -526,14 +610,16 @@
         // ...but the host role only moves away after the pause has lasted a while (avoids flapping during level loads)
         const peerHostPaused = p => (p.paused && now() - p.pausedAt > CFG.hostPauseMs) || now() - p.seenAt > CFG.staleMs;
         const meHostPaused = () => S.paused && now() - S.pausedAt > CFG.hostPauseMs;
-        function connectTo(id) {
+        function connectTo(id, via) {
             id = String(id || '').trim();
             if (!validId(id) || !peer || !S.id || id === S.id || id === LOBBY_ID || S.tearing) return;
             const p = S.peers.get(id);
             if (p && p.ev) return; // one control channel attempt per peer at a time
+            lastAttempt.set(id, v => connectTo(id, v));
             try {
-                attach(peer.connect(id, { label: 'ev', reliable: true }), true);
-                attach(peer.connect(id, { label: 'st', reliable: false }), true);
+                const pr = via || viaFor.get(id) || peer;
+                attach(pr.connect(id, { label: 'ev', reliable: true }), true);
+                attach(pr.connect(id, { label: 'st', reliable: false }), true);
             } catch (e) {
                 ui.status('connect failed');
                 if (approvedPeers.has(id)) scheduleReconnect(id);
@@ -544,6 +630,7 @@
             const initiator = outgoing ? S.id : pid; c._init = initiator;
             if (!S.peers.has(pid) && S.peers.size + 1 >= Math.min(CFG.maxPeers, S.room.max)) { try { c.close(); } catch (e) { } return; }
             const p = S.peers.get(pid) || newPeer(pid);
+            if (c.provider) viaFor.set(pid, c.provider);
             const cur = p[slot];
             const curDead = cur && cur._was && !cur.open;                          // opened once, closed since: not a real duplicate
             if (cur && cur !== c && !curDead) { // duplicate (open OR still connecting): keep the one initiated by the smaller id, so both sides agree
@@ -689,8 +776,24 @@
         }
         const onDataSafe = guard('net.data', onData);
 
+        // Everybody who joins one player ends up connected to everybody else: the host tells each member who else is in the session, and they dial each other.
+        function sendMesh(only) {
+            if (!S.isHost || !hasPeers()) return;
+            const all = openPeers().filter(x => x.hello);
+            for (const r of all) { if (only && r.id !== only) continue; const ids = all.filter(x => x.id !== r.id).map(x => x.id).slice(0, 11); if (ids.length) sendEv({ t: 'mesh', ids }, r.id); }
+        }
+        H.mesh = (p, d) => {
+            if (S.isHost || !isHostPeer(p) || !Array.isArray(d.ids)) return;
+            for (const id of d.ids.slice(0, 11)) {
+                if (!validId(id) || id === S.id || id === p.id || id === LOBBY_ID) continue;
+                approvedPeers.add(id);                                        // the host vouches for them
+                const q0 = S.peers.get(id); if (q0 && q0.ev) continue;
+                if (S.id < id) connectTo(id);
+                else setTimeout(() => { const q1 = S.peers.get(id); if (!(q1 && q1.ev) && approvedPeers.has(id) && S.id && !S.tearing) connectTo(id); }, 5000);   // the lower id dials; if it never does, dial anyway
+            }
+        };
         H.hello = (p, d) => {
-            if (S.isHost) setTimeout(() => sendRoom(p.id), 400);
+            if (S.isHost) { setTimeout(() => sendRoom(p.id), 400); setTimeout(() => sendMesh(), 600); setTimeout(() => sendDifficulty(p.id), 1500); }
             if (S.loreOwn) setTimeout(() => sendEv({ t: 'lore', n: S.loreOwn }, p.id), 600);
             p.name = String(d.name || 'player').slice(0, 20); p.hello = true; p.pvp = d.pvp === true; p.seenAt = now(); p.dead = d.dead === true;
             if (typeof d.ep === 'string' && d.ep !== p.ep) { p.ep = d.ep; p.lastSeq = -1; p.offMin = null; p.buf = []; }
@@ -1074,7 +1177,16 @@
             } catch (e) { console.warn('[MP] applyDifficulty', e); }
             finally { S.diffApplying = false; }
         }
-        H.diff = (p, d) => { if (!isHostPeer(p) || S.isHost || S.solo || !S.inGame) return; applyDifficulty(d.o); };
+        // The host's difficulty is remembered and (re)applied until this client matches it: a message that arrives while loading, paused or before the run no longer gets lost.
+        H.diff = (p, d) => { if (!isHostPeer(p) || S.isHost || S.solo) return; const o = cleanDiff(d.o); if (!o) return; S.hostDf = o; applyHostDifficulty(); };
+        function applyHostDifficulty() {
+            try {
+                if (!S.hostDf || S.isHost || S.solo || !S.inGame || S.loading || S.starting || simulation.isTraining || !powerUps.difficulty) return;
+                const dfc = powerUps.difficulty;
+                if (dfc.signature(dfc.normalize(S.hostDf)) !== dfc.signature(simulation.difficultyOptions)) applyDifficulty(S.hostDf);
+            } catch (e) { }
+        }
+        function sendDifficulty(to) { if (S.isHost && !S.solo && S.inGame && hasPeers()) sendEv({ t: 'diff', o: cleanDiff(simulation.difficultyOptions) }, to); }
         H.name = (p, d) => { if (!S.peers.has(p.id)) return; const n = cleanName(d.name); if (n) { p.name = n; ui.refresh(); } };
         const communityOn = () => { try { return !!(typeof localSettings === 'object' && localSettings && localSettings.isCommunityMaps); } catch (e) { return false; } };
         function setCommunity(on) {
@@ -1466,7 +1578,7 @@
         function beginRun(seed, lv, fl, df, exp, tr) {      // join a run started by someone else
             S.forceLv = Array.isArray(lv) ? lv.map(String).slice(0, 64) : null;
             S.forceFlip = typeof fl === 'boolean' ? fl : null;
-            S.forceDf = cleanDiff(df);
+            S.forceDf = cleanDiff(df); if (S.forceDf) S.hostDf = S.forceDf;
             return prepareRoute(S.forceLv).then(ok => {
                 if (!ok) { S.forceLv = null; S.forceFlip = null; }
                 if (S.inGame || S.starting) return;
@@ -3375,7 +3487,7 @@
                     if (!p.forceEv) { p.forceEv = true; p.forceAt = t; console.warn('[MP] ' + p.name + ' is not receiving our state packets - switching to the reliable channel'); }
                     if (t - (p.redialAt || 0) > 10000) {                               // and try to rebuild the fast channel
                         p.redialAt = t;
-                        try { if (p.st) { const old = p.st; p.st = null; old.close(); } attach(peer.connect(p.id, { label: 'st', reliable: false }), true); } catch (e) { }
+                        try { if (p.st) { const old = p.st; p.st = null; old.close(); } attach((viaFor.get(p.id) || peer).connect(p.id, { label: 'st', reliable: false }), true); } catch (e) { }
                     }
                 } else if (p.forceEv && t - (p.forceAt || 0) > 60000) {
                     p.forceEv = false;                                              // try the fast channel again; if it is still deaf this switches back within seconds
@@ -3406,7 +3518,7 @@
                 if (!S.inGame || S.loading || S.solo) return;
                 wrapSpawns();
                 if (S.tickN % 4 === 0 && S.id && computeHost() !== S.hostId) refreshRole();   // hand the host role to / back from an active player
-                maintainGhosts(); checkMc(); runCatchup(); exitTick();
+                maintainGhosts(); checkMc(); runCatchup(); exitTick(); if (!S.isHost && S.hostDf && S.tickN % 15 === 0) applyHostDifficulty();
                 if (S.tickN % 150 === 0) pruneState();
                 if (!hasPeers()) { opsQ = []; dropQ = []; ownPuQ = []; spawnQ = []; deathQ = []; dmgOut.clear(); pvpOut.clear(); mfxQ = []; impOut.clear(); scanWorld(); return; }
                 if (S.tickN % 20 === 0) { sendHeartbeat(); watchLinks(); }
@@ -3417,6 +3529,8 @@
                     const t = now();
                     if (t - S.lastRosterAt > 2000) { S.lastRosterAt = t; sendMobRoster(); }
                     if (t - S.lastButtonSnapshotAt > 500) { S.lastButtonSnapshotAt = t; sendButtonSnapshot(); }
+                    if (t - (S.lastMeshAt || 0) > 5000) { S.lastMeshAt = t; sendMesh(); }
+                    if (t - (S.lastDiffAt || 0) > 2000) { S.lastDiffAt = t; sendDifficulty(); }
                 }
             } catch (e) { const n = errCount.tick = (errCount.tick | 0) + 1; if (n <= 3) console.warn('[MP] tick', e); }
         }
@@ -3458,6 +3572,214 @@
             const msg = isHtml ? text : esc(text);
             try { if (simulation.inGameConsole) simulation.inGameConsole(msg); else console.log('[MP]', text); } catch (e) { }
         }
+        // ------------------------------------------------------------------ direct messages (any online player, in or out of your session)
+        const DM_KEY = 'mpDMs', DM_BLOCK = 'mpDMblock';
+        const dms = new Map(), dmConns = new Map(); let dmBlocked = new Set(), dmView = null;
+        try { for (const t of JSON.parse(localStorage.getItem(DM_KEY) || '[]').slice(0, 40)) if (t && validId(t.id)) dms.set(t.id, { id: t.id, name: cleanName(t.name) || 'player', msgs: (Array.isArray(t.msgs) ? t.msgs : []).slice(-100).map(m_ => ({ m: m_.m ? 1 : 0, t: +m_.t || 0, x: String(m_.x || '').slice(0, 500), s: m_.s === 'f' ? 'f' : 'ok', i: String(m_.i || '') })), unread: t.unread | 0, at: +t.at || 0 }); } catch (e) { }
+        try { dmBlocked = new Set(JSON.parse(localStorage.getItem(DM_BLOCK) || '[]').filter(validId)); } catch (e) { }
+        const dmSave = () => { try { const l = [...dms.values()].sort((a, b) => b.at - a.at).slice(0, 40); localStorage.setItem(DM_KEY, JSON.stringify(l)); } catch (e) { } };
+        function dmThread(id, name) {
+            let t = dms.get(id);
+            if (!t) { t = { id, name: cleanName(name) || (dir.get(id) && dir.get(id).name) || id.replace(PREFIX, '').replace(/-[0-9a-f]{3,}$/i, ''), msgs: [], unread: 0, at: 0 }; dms.set(id, t); }
+            else if (name && cleanName(name)) t.name = cleanName(name);
+            return t;
+        }
+        function dmPush(id, m_, name) {
+            const t = dmThread(id, name); t.msgs.push(m_); if (t.msgs.length > 100) t.msgs.splice(0, t.msgs.length - 100);
+            t.at = m_.t; dmSave(); if (dmView) dmView.changed(id, m_);
+            return t;
+        }
+        function handleDmConn(c) {
+            const id = c.peer; if (!validId(id)) { try { c.close(); } catch (e) { } return; }
+            if (dmBlocked.has(id)) { try { c.close(); } catch (e) { } return; }
+            const cur = dmConns.get(id);
+            if (!cur || !cur.c.open) dmConns.set(id, { c, q: [] });
+            if (c.provider) viaFor.set(id, c.provider);
+            let rl = { t0: 0, n: 0 };
+            c.on('data', d => {
+                if (!d || typeof d !== 'object' || dmBlocked.has(id)) return;
+                const t = now(); if (t - rl.t0 > 5000) rl = { t0: t, n: 0 };
+                if (++rl.n > 12) return;
+                if (d.t === 'ack' && typeof d.i === 'string') { const th = dms.get(id); const mm = th && th.msgs.find(x => x.i === d.i); if (mm && mm.s !== 'ok') { mm.s = 'ok'; dmSave(); if (dmView) dmView.changed(id); } return; }
+                if (d.t !== 'dm' || typeof d.x !== 'string') return;
+                const text = d.x.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 500); if (!text) return;
+                const th = dmThread(id, d.n);
+                dmPush(id, { m: 0, t: Date.now(), x: text, s: 'ok', i: '' }, d.n);
+                if (!(dmView && dmView.isOpen(id))) th.unread++;
+                dmSave(); if (dmView) { dmView.incoming(id, th, text); dmView.changed(id); }
+                try { if (typeof d.i === 'string' && d.i.length < 40) c.send({ t: 'ack', i: d.i }); } catch (e) { }
+            });
+            c.on('close', () => { const e = dmConns.get(id); if (e && e.c === c) dmConns.delete(id); });
+            c.on('error', () => { const e = dmConns.get(id); if (e && e.c === c) dmConns.delete(id); });
+        }
+        function dmDial(id, via) {
+            let e = dmConns.get(id); if (e && (e.c.open || e.dialing)) return e;
+            if (!peer || !S.id || !validId(id) || id === S.id) return null;
+            lastAttempt.set(id, v => dmDial(id, v));
+            let c; try { c = (via || viaFor.get(id) || peer).connect(id, { label: 'dm', reliable: true }); } catch (er) { return null; }
+            e = { c, q: [], dialing: true, at: now() }; dmConns.set(id, e);
+            c.on('open', () => { e.dialing = false; S._triedVia && S._triedVia.delete(id); if (c.provider) viaFor.set(id, c.provider); for (const m_ of e.q.splice(0)) { try { c.send(m_); } catch (er) { } } });
+            const gone = () => { const cur = dmConns.get(id); if (cur && cur.c === c) dmConns.delete(id); };
+            c.on('close', gone); c.on('error', gone);
+            handleDmConn2(c, id);
+            return e;
+        }
+        function handleDmConn2(c, id) {                             // an outgoing DM connection also receives replies / acks
+            const e = dmConns.get(id); handleDmConn(c); if (e) dmConns.set(id, e);
+        }
+        function dmSend(id, text) {
+            text = String(text || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 500);
+            if (!text || !validId(id)) return false;
+            if (id === S.id) return false;
+            const mid = Date.now().toString(36) + (rnd() % 1e6).toString(36);
+            dmPush(id, { m: 1, t: Date.now(), x: text, s: 'p', i: mid });
+            const e = dmDial(id);
+            const msg = { t: 'dm', x: text, n: S.name, i: mid };
+            if (e && e.c.open) { try { e.c.send(msg); } catch (er) { } } else if (e) e.q.push(msg);
+            setTimeout(() => { const th = dms.get(id), mm = th && th.msgs.find(x => x.i === mid); if (mm && mm.s === 'p') { mm.s = 'f'; dmSave(); if (dmView) dmView.changed(id); } }, 20000);
+            return true;
+        }
+
+        // ---- the messages window
+        dmView = (function () {
+            const css = document.createElement('style');
+            css.textContent = `
+#mp-dmb{position:fixed;right:14px;bottom:14px;z-index:9001;width:48px;height:48px;border-radius:50%;border:0;cursor:pointer;background:linear-gradient(145deg,#3b82f6,#6366f1);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.45);font-size:22px;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+#mp-dmb:hover{transform:scale(1.08)}
+#mp-dmb .bd{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#ef4444;color:#fff;font:700 12px/20px Arial,sans-serif;text-align:center;padding:0 5px;box-shadow:0 0 0 2px #1b2129}
+#mp-dm{position:fixed;right:14px;bottom:72px;z-index:9002;width:min(370px,calc(100vw - 28px));height:min(500px,calc(100vh - 100px));display:none;flex-direction:column;overflow:hidden;background:#161b22;color:#e8edf3;border:1px solid #2d3643;border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.6);font:14px/1.35 Arial,Helvetica,sans-serif}
+#mp-dm *{box-sizing:border-box}
+#mp-dm .hd{display:flex;align-items:center;gap:9px;padding:11px 12px;background:#1d242e;border-bottom:1px solid #2d3643;min-height:52px}
+#mp-dm .hd .tt{flex:1;min-width:0;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mp-dm .hd .st{font-size:12px;font-weight:400;color:#8b98a9;display:block}
+#mp-dm .ib{background:none;border:0;color:#9fb0c5;cursor:pointer;font-size:18px;padding:2px 7px;border-radius:7px}
+#mp-dm .ib:hover{background:#2a3340;color:#fff}
+#mp-dm .av{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:15px;position:relative}
+#mp-dm .av .on{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid #161b22}
+#mp-dm .srch{margin:10px 12px 4px;padding:8px 11px;border-radius:10px;border:1px solid #2d3643;background:#0d1117;color:#fff;font-size:14px;width:calc(100% - 24px);outline:none}
+#mp-dm .srch:focus{border-color:#4c7ef3}
+#mp-dm .lst{flex:1;overflow-y:auto;padding:2px 6px 8px}
+#mp-dm .sc{padding:10px 8px 4px;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#7d8a9c}
+#mp-dm .row{display:flex;align-items:center;gap:10px;padding:8px;border-radius:11px;cursor:pointer}
+#mp-dm .row:hover{background:#212a35}
+#mp-dm .row .mid{flex:1;min-width:0}
+#mp-dm .row .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mp-dm .row .pv{font-size:12.5px;color:#8b98a9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mp-dm .row .rt{font-size:11px;color:#7d8a9c;text-align:right}
+#mp-dm .row .ub{display:inline-block;margin-top:2px;min-width:19px;height:19px;border-radius:10px;background:#3b82f6;color:#fff;font:700 11px/19px Arial;padding:0 6px;text-align:center}
+#mp-dm .empty{padding:26px 16px;text-align:center;color:#7d8a9c;font-size:13px}
+#mp-dm .msgs{flex:1;overflow-y:auto;padding:12px 12px 6px;display:flex;flex-direction:column;gap:3px;background:#12171e}
+#mp-dm .bb{max-width:80%;padding:8px 12px;border-radius:17px;word-wrap:break-word;overflow-wrap:anywhere;white-space:pre-wrap;position:relative}
+#mp-dm .bb.me{align-self:flex-end;background:linear-gradient(145deg,#3b82f6,#5b6cf0);color:#fff;border-bottom-right-radius:5px}
+#mp-dm .bb.th{align-self:flex-start;background:#252e3a;color:#eef2f7;border-bottom-left-radius:5px}
+#mp-dm .mt{font-size:10.5px;color:#7d8a9c;margin:0 6px 5px;align-self:flex-end}
+#mp-dm .mt.l{align-self:flex-start}
+#mp-dm .mt.f{color:#f87171}
+#mp-dm .day{align-self:center;font-size:11px;color:#7d8a9c;margin:8px 0 4px}
+#mp-dm .cmp{display:flex;gap:8px;padding:10px;background:#1d242e;border-top:1px solid #2d3643}
+#mp-dm .cmp input{flex:1;min-width:0;padding:9px 13px;border-radius:20px;border:1px solid #2d3643;background:#0d1117;color:#fff;font-size:14px;outline:none}
+#mp-dm .cmp input:focus{border-color:#4c7ef3}
+#mp-dm .cmp button{width:38px;height:38px;border-radius:50%;border:0;background:#3b82f6;color:#fff;font-size:17px;cursor:pointer}
+#mp-dm .cmp button:disabled{opacity:.4;cursor:default}
+#mp-dmt{position:fixed;right:72px;bottom:18px;z-index:9003;max-width:min(300px,calc(100vw - 100px));padding:9px 13px;border-radius:14px;background:#1d242e;color:#fff;border:1px solid #3b82f6;box-shadow:0 8px 24px rgba(0,0,0,.5);font:13px/1.35 Arial,sans-serif;cursor:pointer;display:none}
+#mp-dmt b{display:block;color:#8bb4ff;margin-bottom:1px}
+`;
+            document.head.appendChild(css);
+            const el = (tag, cls, parent, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; if (parent) parent.appendChild(e); return e; };
+            const btn = el('button', '', document.body, '\u{1F4AC}'); btn.id = 'mp-dmb'; btn.title = 'Messages';
+            const badge = el('span', 'bd', btn); badge.style.display = 'none';
+            const box = el('div', '', document.body); box.id = 'mp-dm';
+            const toast = el('div', '', document.body); toast.id = 'mp-dmt';
+            for (const evn of ['keydown', 'keyup', 'keypress', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'wheel', 'contextmenu', 'click', 'dblclick', 'touchstart']) for (const n of [box, btn, toast]) n.addEventListener(evn, e => e.stopPropagation());
+            let openId = null, listMode = true, isOpen = false, filter = '';
+            const hue = id => { let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 360; return h; };
+            const avatar = (parent, id, name, online) => { const a = el('div', 'av', parent, (name || '?').trim().charAt(0).toUpperCase() || '?'); a.style.background = 'hsl(' + hue(id) + ',55%,45%)'; if (online) el('span', 'on', a); return a; };
+            const fmt = t => { const d = new Date(t), n = new Date(); return d.toDateString() === n.toDateString() ? d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0') : (d.getMonth() + 1) + '/' + d.getDate(); };
+            const unreadTotal = () => { let n = 0; for (const t of dms.values()) n += t.unread | 0; return n; };
+            const online = id => dir.has(id) || !!(S.peers.get(id) && S.peers.get(id).ev && S.peers.get(id).ev.open);
+            function badgeUpdate() { const n = unreadTotal(); badge.textContent = n > 99 ? '99+' : String(n); badge.style.display = n ? '' : 'none'; }
+            function renderList() {
+                box.textContent = '';
+                const hd = el('div', 'hd', box); el('div', 'tt', hd, 'Messages');
+                const x = el('button', 'ib', hd, '✕'); x.title = 'Close'; x.onclick = () => setOpen(false);
+                const sr = el('input', 'srch', box); sr.type = 'text'; sr.placeholder = 'Search players'; sr.value = filter; sr.maxLength = 30;
+                const lst = el('div', 'lst', box);
+                const draw = () => {
+                    lst.textContent = ''; const f = filter.trim().toLowerCase();
+                    const convos = [...dms.values()].filter(t => (t.msgs.length) && (!f || t.name.toLowerCase().includes(f))).sort((a, b) => b.at - a.at);
+                    if (convos.length) el('div', 'sc', lst, 'Conversations');
+                    for (const t of convos) {
+                        const r = el('div', 'row', lst); avatar(r, t.id, t.name, online(t.id));
+                        const mid = el('div', 'mid', r); el('div', 'nm', mid, t.name);
+                        const last = t.msgs[t.msgs.length - 1]; el('div', 'pv', mid, (last.m ? 'You: ' : '') + last.x);
+                        const rt = el('div', 'rt', r, fmt(t.at)); if (t.unread) { rt.appendChild(document.createElement('br')); el('span', 'ub', rt, String(t.unread)); }
+                        r.onclick = () => openThread(t.id);
+                    }
+                    const have = new Set(convos.map(t => t.id));
+                    const on = [...dir.values()].filter(u => u.id !== S.id && !have.has(u.id) && (!f || u.name.toLowerCase().includes(f))).sort((a, b) => a.name.localeCompare(b.name));
+                    if (on.length) el('div', 'sc', lst, 'Online now');
+                    for (const u of on) {
+                        const r = el('div', 'row', lst); avatar(r, u.id, u.name, true);
+                        const mid = el('div', 'mid', r); el('div', 'nm', mid, u.name); el('div', 'pv', mid, u.g ? 'in a game' + (u.lc ? ' · level ' + u.lc : '') : 'in the lobby');
+                        r.onclick = () => openThread(u.id, u.name);
+                    }
+                    if (!convos.length && !on.length) el('div', 'empty', lst, S.id ? (f ? 'No players match.' : 'Nobody else is online right now.') : 'Connecting to the network...');
+                };
+                sr.oninput = () => { filter = sr.value; draw(); };
+                draw(); box._draw = draw;
+            }
+            function renderThread() {
+                const t = dmThread(openId); t.unread = 0; dmSave(); badgeUpdate();
+                box.textContent = ''; box._draw = null;
+                const hd = el('div', 'hd', box);
+                const back = el('button', 'ib', hd, '←'); back.title = 'Back'; back.onclick = () => { openId = null; listMode = true; renderList(); };
+                avatar(hd, t.id, t.name, online(t.id));
+                const tt = el('div', 'tt', hd, t.name); el('span', 'st', tt, online(t.id) ? 'online' : 'offline');
+                const blocked = dmBlocked.has(t.id);
+                const bl = el('button', 'ib', hd, blocked ? 'Unblock' : '⛔'); bl.title = blocked ? 'Unblock this player' : 'Block this player'; bl.style.fontSize = blocked ? '12px' : '15px';
+                bl.onclick = () => { if (dmBlocked.has(t.id)) dmBlocked.delete(t.id); else dmBlocked.add(t.id); try { localStorage.setItem(DM_BLOCK, JSON.stringify([...dmBlocked])); } catch (e) { } renderThread(); };
+                const ms = el('div', 'msgs', box);
+                let lastDay = '', lastT = 0;
+                for (const m_ of t.msgs) {
+                    const d = new Date(m_.t), dk = d.toDateString();
+                    if (dk !== lastDay) { lastDay = dk; el('div', 'day', ms, dk === new Date().toDateString() ? 'Today' : d.toLocaleDateString()); }
+                    el('div', 'bb ' + (m_.m ? 'me' : 'th'), ms, m_.x);
+                    if (m_.m && m_.s !== 'ok') el('div', 'mt' + (m_.s === 'f' ? ' f' : ''), ms, m_.s === 'f' ? 'not delivered' : 'sending...');
+                    else if (m_.t - lastT > 120000 || m_ === t.msgs[t.msgs.length - 1]) el('div', 'mt' + (m_.m ? '' : ' l'), ms, fmt(m_.t));
+                    lastT = m_.t;
+                }
+                if (!t.msgs.length) el('div', 'empty', ms, 'Say hi to ' + t.name + '.');
+                const cmp = el('div', 'cmp', box);
+                const inp = el('input', '', cmp); inp.type = 'text'; inp.maxLength = 500; inp.placeholder = blocked ? 'You blocked this player' : 'Message ' + t.name; inp.disabled = blocked;
+                const sb = el('button', '', cmp, '➤'); sb.disabled = blocked; sb.title = 'Send';
+                const send = () => { const v = inp.value; if (!v.trim()) return; inp.value = ''; dmSend(t.id, v); inp.focus(); };
+                sb.onclick = send; inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); send(); } else if (e.key === 'Escape') { inp.blur(); } };
+                ms.scrollTop = ms.scrollHeight; setTimeout(() => { try { inp.focus(); } catch (e) { } }, 30);
+            }
+            function openThread(id, name) { if (!validId(id)) return; dmThread(id, name); openId = id; listMode = false; renderThread(); }
+            function setOpen(v) {
+                isOpen = v; box.style.display = v ? 'flex' : 'none'; toast.style.display = 'none';
+                if (v) { if (openId) renderThread(); else renderList(); }
+            }
+            btn.onclick = () => setOpen(!isOpen);
+            toast.onclick = () => { toast.style.display = 'none'; const id = toast._id; setOpen(true); if (id) openThread(id); };
+            let toastT = 0;
+            badgeUpdate();
+            return {
+                isOpen: id => isOpen && openId === id,
+                changed(id) { badgeUpdate(); if (!isOpen) return; if (openId === id) renderThreadKeep(); else if (listMode && box._draw) box._draw(); },
+                dir() { if (isOpen && listMode && box._draw) box._draw(); },
+                incoming(id, th, text) {
+                    badgeUpdate();
+                    if (isOpen && openId === id) { th.unread = 0; dmSave(); badgeUpdate(); return; }
+                    toast.textContent = ''; el('b', '', toast, th.name); toast.appendChild(document.createTextNode(text.length > 90 ? text.slice(0, 90) + '...' : text));
+                    toast._id = id; toast.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => { toast.style.display = 'none'; }, 6000);
+                },
+                open: openThread, show: () => setOpen(true),
+            };
+            function renderThreadKeep() { const old = box.querySelector('.cmp input'), v = old ? old.value : '', had = old && document.activeElement === old; renderThread(); const n = box.querySelector('.cmp input'); if (n && v) n.value = v; if (n && had) n.focus(); }
+        })();
+
         const ui = (function () {
             const mk = (tag, txt, parent, cls) => {
                 const e = document.createElement(tag);
@@ -3548,22 +3870,31 @@
             mk('span', " include community maps", t6);
             mk('div', 'Match', panel, 'sec');
             const mr = mk('div', '', panel, 'r');
-            const bExit = mk('button', 'Exit match...', mr); bExit.onclick = () => exitMatch();
             const bLoad = mk('button', 'Load saved match...', mr);
             const fIn = mk('input', '', mr); fIn.type = 'file'; fIn.accept = '.json,application/json'; fIn.style.display = 'none';
             bLoad.onclick = () => fIn.click();
             fIn.onchange = () => { const f = fIn.files && fIn.files[0]; fIn.value = ''; if (f) loadMatchFile(f); };
             const matchSync = () => {
                 const hostish = S.isHost || !hasPeers();
-                bExit.style.display = S.inGame ? '' : 'none';
                 bLoad.style.display = !S.inGame && hostish ? '' : 'none';
-                mr.style.display = (S.inGame || hostish) ? '' : 'none';
+                mr.style.display = (!S.inGame && hostish) ? '' : 'none';
                 pauseSave();
             };
             // host-only "Save match to file" button inside n-gon's pause menu
             const pauseSave = () => {
                 const el = document.getElementById('pause-grid-left');
                 if (!el) return;
+                // "Exit match" lives in the pause menu (any role, whenever a match is running)
+                const oldExit = el.querySelector('#mp-pause-exit');
+                if (!S.inGame) { if (oldExit) oldExit.remove(); }
+                else if (!oldExit) {
+                    const bx = document.createElement('div'); bx.id = 'mp-pause-exit'; bx.className = 'pause-grid-module';
+                    const be = document.createElement('button');
+                    be.textContent = 'Exit match...';
+                    be.style.cssText = 'width:100%;padding:8px;font-size:15px;cursor:pointer;';
+                    be.onclick = () => exitMatch();
+                    bx.appendChild(be); el.insertBefore(bx, el.children[1] || null);
+                }
                 const old = el.querySelector('#mp-pause-save');
                 const want = S.inGame && (S.isHost || !hasPeers());
                 if (!want) { if (old) old.remove(); return; }
@@ -3577,7 +3908,7 @@
                 box.appendChild(btn);
                 el.insertBefore(box, el.children[1] || null);
             };
-            try { const pg = document.getElementById('pause-grid-left'); if (pg) new MutationObserver(() => { if (!pg.querySelector('#mp-pause-save')) pauseSave(); }).observe(pg, { childList: true }); } catch (e) { }
+            try { const pg = document.getElementById('pause-grid-left'); if (pg) new MutationObserver(() => { if (!pg.querySelector('#mp-pause-save') || !pg.querySelector('#mp-pause-exit')) pauseSave(); }).observe(pg, { childList: true }); } catch (e) { }
             const roomEditable = () => S.isHost || !hasPeers();
             const roomChanged = () => {
                 if (!roomEditable()) { syncRoom(); return; }
@@ -3959,7 +4290,7 @@
         installVisualMirror();
         startPeer(S.baseName);
         window.ngonMP = {
-            loopStats: () => (typeof ngonLoopStats === 'function' ? ngonLoopStats() : null), VM, S, H, peers: S.peers, dir, ghosts, mobMap, connect: connectTo, join: joinByName, rename: startPeer, hooks: HOOKS,
+            dms, dmSend, loopStats: () => (typeof ngonLoopStats === 'function' ? ngonLoopStats() : null), VM, S, H, peers: S.peers, dir, ghosts, mobMap, connect: connectTo, join: joinByName, rename: startPeer, hooks: HOOKS,
             diag() {   // paste the output of ngonMP.diag() if something does not sync in your n-gon build
                 const g = n => { try { return (0, eval)('typeof ' + n); } catch (e) { return 'error'; } };
                 const o = {
