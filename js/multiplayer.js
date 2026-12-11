@@ -67,7 +67,7 @@
         staleMs: 1500,       // no state packet for this long => treat peer as paused
         maxMsgPerSec: 900,   // per peer; the normal rate is a few dozen packets per second
         maxPeers: 12,
-        maxPktBytes: 9000,   // one state packet never exceeds this (roughly, JSON size); the least important parts are dropped first
+        maxPktBytes: 30000,   // one state packet never exceeds this (roughly, JSON size); the least important parts are dropped first
         hostPauseMs: 500,    // a player must be paused this long before the host role moves away from them
         peerjsSrc: 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
     };
@@ -134,8 +134,18 @@
     }
     function loadPeer(cb) {
         if (typeof Peer !== 'undefined') return cb();
-        const s = document.createElement('script'); s.src = CFG.peerjsSrc; s.onload = cb;
-        s.onerror = () => console.error('[MP] failed to load PeerJS (blocked by an extension or network?)'); document.head.appendChild(s);
+        // several CDNs: one blocked / slow host no longer means "multiplayer is dead"
+        const srcs = [CFG.peerjsSrc, 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js'];
+        let i = 0;
+        const next = () => {
+            if (typeof Peer !== 'undefined') return cb();
+            if (i >= srcs.length) { console.error('[MP] failed to load PeerJS from every CDN (blocked by an extension or network?) - retrying in 5 s'); i = 0; setTimeout(next, 5000); return; }
+            const s = document.createElement('script'); s.src = srcs[i++]; let done = false;
+            const fail = () => { if (done) return; done = true; try { s.remove(); } catch (e) { } next(); };
+            s.onload = () => { if (done) return; done = true; if (typeof Peer !== 'undefined') cb(); else next(); };
+            s.onerror = fail; setTimeout(fail, 12000); document.head.appendChild(s);
+        };
+        next();
     }
 
     function init() {
@@ -207,6 +217,22 @@
             } finally { S.tearing = false; }
             peer = null; S.id = null; S.hostId = null; S.sessionHostId = null; S.isHost = true; S.firstRole = undefined;
         }
+        // ICE: several STUN servers plus public TURN relays (UDP, TCP and TLS on 443) so players behind strict NATs / school / mobile networks can still connect.
+        // A different signalling server can be set once with  localStorage.p2pServer = '{"host":"my.server","port":443,"path":"/","secure":true,"key":"peerjs"}'
+        const ICE = [
+            { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun2.l.google.com:19302', 'stun:stun.cloudflare.com:3478', 'stun:global.stun.twilio.com:3478'] },
+            { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp', 'turns:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' },
+        ];
+        function peerOpts(debug, attempt) {
+            const o = { debug, config: { iceServers: ICE, iceCandidatePoolSize: 4, sdpSemantics: 'unified-plan' }, pingInterval: 4000 };
+            try {
+                const c = JSON.parse(localStorage.getItem('p2pServer') || 'null');
+                if (c && typeof c.host === 'string' && /^[a-z0-9.\-]{3,100}$/i.test(c.host) && !(attempt > 0 && attempt % 3 === 0)) {     // every third try falls back to the default cloud server
+                    o.host = c.host; o.port = Number(c.port) || 443; o.path = typeof c.path === 'string' ? c.path : '/'; o.secure = c.secure !== false; if (c.key) o.key = String(c.key);
+                }
+            } catch (e) { }
+            return o;
+        }
         function startPeer(name) {
             const gen = ++peerGen;
             S.baseName = cleanName(name) || S.baseName;
@@ -216,14 +242,14 @@
             let attempt = 1, waited = false, netRetry = 0;
             const tryOpen = () => {
                 if (gen !== peerGen) return;
-                const p = new Peer(idFor(S.baseName, attempt), { debug: 1 });
+                const p = new Peer(idFor(S.baseName, attempt), peerOpts(1, netRetry));
                 peer = p; let opened = false;
                 setTimeout(() => {                                   // no answer from the server after 10 s: try again
                     if (gen !== peerGen || opened || peer !== p) return;
                     try { p.destroy(); } catch (er) { }
                     netRetry++; ui.status('connecting to the PeerJS server (try ' + netRetry + ')...');
                     tryOpen();
-                }, 10000);
+                }, Math.min(10000 + 4000 * netRetry, 25000));
                 p.on('open', id => {
                     if (gen !== peerGen) { try { p.destroy(); } catch (e) { } return; }
                     opened = true; S.id = id; S.hostId = id; S.sessionHostId = id; S.firstRole = undefined;
@@ -300,7 +326,7 @@
         function scheduleReconnect(id) {
             if (!approvedPeers.has(id) || !S.id || S.tearing || !peer || reconnectTimers.has(id)) return;
             const attempt = reconnectAttempts.get(id) || 0;
-            if (attempt >= 6) {
+            if (attempt >= 12) {
                 ui.notify('Connection lost', 'Could not reconnect to ' + (S.peers.get(id)?.name || id) + '. You can select them from the online list to try again.');
                 return;
             }
@@ -318,8 +344,9 @@
             let c;
             try { c = peer.connect(target, { label: 'mp-control', reliable: true }); }
             catch (e) { ui.status('could not contact that player'); return; }
-            const timer = setTimeout(() => { try { c.close(); } catch (e) {} }, 12000);
-            c.on('open', () => { try { c.send({ ...payload, from: S.id, name: S.name }); } catch (e) {} });
+            let timer = setTimeout(() => { try { c.close(); } catch (e) { } if (!c._mpOpened) ui.notify('Player unreachable', 'No connection after 25 s. A bad network or a strict router can cause this; try again.'); }, 25000);
+            c.on('open', () => { c._mpOpened = true; clearTimeout(timer); timer = setTimeout(() => { try { c.close(); } catch (e) { } }, 120000);   // the other player needs time to click Accept
+                try { c.send({ ...payload, from: S.id, name: S.name }); } catch (e) { } });
             c.on('data', d => {
                 if (!d || d.t !== 'control-result') return;
                 clearTimeout(timer); try { c.close(); } catch (e) {}
@@ -428,7 +455,7 @@
             const gen = peerGen;
             let hp;
             hubStarting = true;
-            try { hp = new Peer(LOBBY_ID, { debug: 0 }); } catch (e) { hubStarting = false; scheduleLobby(); return; }
+            try { hp = new Peer(LOBBY_ID, peerOpts(0, 0)); } catch (e) { hubStarting = false; scheduleLobby(); return; }
             const users = new Map(), conns = new Map(); let dirty = false, timer = null, up = false, beat = 0;
             const api = {
                 peer: hp,
@@ -524,6 +551,12 @@
                 try { cur.close(); } catch (e) { }
             }
             p[slot] = c;
+            if (outgoing && !c.open) setTimeout(() => {                  // a data channel that never opens (blocked ICE, bad wifi): drop it and try again with backoff
+                if (c.open || S.tearing || p[slot] !== c) return;
+                try { c.close(); } catch (e) { }
+                if (p[slot] === c) p[slot] = null;
+                if (slot === 'ev') { dropPeer(p); if (approvedPeers.has(pid)) scheduleReconnect(pid); }
+            }, 20000);
             c.on('open', () => { c._was = true; });
             c.on('data', d => { if (S.peers.get(pid) !== p || !c.open) return; onDataSafe(p, d); });   // any live connection of a peer counts (the packet sequence numbers drop duplicates), so a duplicate-resolution mismatch can no longer make one side deaf
             c.on('close', () => { if (S.tearing) return; if (p[slot] === c) { p[slot] = null; if (slot === 'ev') dropPeer(p); } });
@@ -718,11 +751,21 @@
         H.lvl = (p, d) => {
             if (!S.together || !S.inGame || S.solo || !Number.isFinite(Number(d.lc))) return;
             const target = Math.max(0, d.lc | 0);
+            // v11: the host's level list is the truth (its list can have grown: "null" is pushed after the final boss, and only the players who ran that code have it)
+            if (isHostPeer(p) && Array.isArray(d.lv)) { S.hostLv = d.lv.map(String).slice(0, 64); S.hostOl = Number.isInteger(d.ol) ? d.ol : null; S.hostLvLc = target; }
             if (LC() < target) syncToLevel(target);
         };
+        function adoptHostLevels() {
+            try {
+                const hv = S.hostLv; if (!hv || !Array.isArray(level.levels) || simulation.isTraining) return;
+                if (hv.length !== level.levels.length || hv.some((v, i) => v !== level.levels[i])) { level.levels.length = 0; level.levels.push(...hv); }
+            } catch (e) { }
+        }
         H.lvlReq = (p, d) => {
             if (!S.isHost || S.solo || !S.together || !S.inGame || !S.peers.has(p.id) || !p.hello || p.dead) return;
             if ((d.lc | 0) !== LC() || S.loading || simulation.clearNow || S.starting) return;   // stale request: that level change already happened
+            p.ex = true; exitToast();
+            if (livingOthers().some(o => !o.ex) || (!S.dead && !S.exitDone)) { exitEval(); return; }   // not everybody is in the exit yet
             S.hostAction = true;
             try { level.nextLevel(); } catch (e) { console.warn('[MP] level change for a guest failed', e); } finally { S.hostAction = false; }
         };
@@ -1173,6 +1216,12 @@
             // guest included) follows its 'lvl' message, so two players can never end up on different levels because of racing exits.
             wrapFn(level, 'nextLevel', 'level.nextLevel', orig => function () {
                 if (S.dead && !S.applying && !S.remotePending && !S.forceDeath && !S.hostAction) return undefined;
+                // v11: the level only changes when EVERY living player stands in the exit. Reaching it (the charge completing) just marks me as "at the exit".
+                if (!S.applying && !S.remotePending && !S.forceLocalNext && !S.hostAction && !S.forceDeath && S.together && S.inGame && !S.solo && !S.starting && !S.loading
+                    && hasPeers() && !simulation.isTraining && !simulation.clearNow && !(typeof levelEditor !== 'undefined' && levelEditor && levelEditor.isActive) && livingOthers().length) {
+                    exitReached();
+                    return undefined;
+                }
                 if (!S.isHost && !S.applying && !S.remotePending && !S.forceLocalNext && S.together && S.inGame && !S.solo && !S.starting && hasPeers()
                     && S.hostId && S.peers.has(S.hostId) && !simulation.isTraining) {
                     requestNextLevel();
@@ -1195,6 +1244,90 @@
                 S.forceLocalNext = true;
                 try { level.nextLevel(); } catch (e) { S.forceLocalNext = false; }
             }, 7000);
+        }
+        // ---- v11: everybody must be in the exit to leave the level
+        // S.exitDone = I charged the exit and I am still inside it.  p.ex = the same for another player.  The HOST decides when all living players are in.
+        function insideExit() {
+            try {
+                const e = level.exit, p = player.position;
+                return !!(e && Number.isFinite(e.x) && Number.isFinite(e.y) && p.x > e.x && p.x < e.x + 100 && p.y > e.y - 250 && p.y < e.y + 35 && !level.isFlipping);
+            } catch (er) { return false; }
+        }
+        function setExitDone(v) {
+            v = !!v; if (S.exitDone === v) return;
+            S.exitDone = v; sendEv({ t: 'ex', lc: LC(), on: v ? 1 : 0 });
+            exitToast();
+            if (S.isHost) exitEval();
+        }
+        function exitReached() { setExitDone(true); }
+        function exitEval() {
+            if (!S.isHost || S.solo || !S.inGame || S.loading || simulation.clearNow || S.starting || !S.together || !hasPeers()) return;
+            const others = livingOthers();
+            if (!others.length && !S.exitDone) return;
+            if (!S.dead && !S.exitDone) return;                                   // I am alive and not in the exit yet
+            if (!others.every(p => p.ex) || (S.dead && !others.length)) return;   // somebody living is still on their way
+            S.hostAction = true;
+            try { level.nextLevel(); } catch (e) { console.warn('[MP] level change failed', e); } finally { S.hostAction = false; }
+        }
+        H.ex = (p, d) => {
+            if (!S.peers.has(p.id)) return;
+            p.ex = !!d.on && (d.lc | 0) === LC();
+            exitToast();
+            if (S.isHost) exitEval();
+        };
+        let exitBox = null, exitDismissed = '';
+        function exitToast() {
+            try {
+                const waitingFor = [], at = [];
+                if (S.inGame && !S.solo && !S.loading && hasPeers()) {
+                    for (const p of livingOthers()) (p.ex ? at : waitingFor).push(p);
+                    if (!S.dead && !S.exitDone) waitingFor.push({ name: 'you', me: true });
+                }
+                if (!exitBox) {
+                    exitBox = document.createElement('div');
+                    exitBox.style.cssText = 'position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:10002;display:none;max-width:min(520px,92vw);padding:10px 14px;background:rgba(24,29,37,.95);color:#fff;border:1px solid #3aa6a0;border-radius:10px;font:14px Arial,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45)';
+                    for (const ev of ['keydown', 'keyup', 'keypress', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'wheel', 'contextmenu', 'click', 'dblclick']) exitBox.addEventListener(ev, e => e.stopPropagation());
+                    document.body.appendChild(exitBox);
+                }
+                const anyAt = at.length > 0 || S.exitDone;
+                if (!anyAt || S.dead) { exitBox.style.display = 'none'; return; }
+                const key = LC() + ':' + at.map(p => p.id).join(',') + ':' + (S.exitDone ? 1 : 0) + ':' + waitingFor.map(p => p.id || 'me').join(',');
+                if (exitBox._key === key) return;
+                exitBox._key = key; exitBox.textContent = '';
+                const mk = (t, parent, css) => { const e = document.createElement(t); if (css) e.style.cssText = css; (parent || exitBox).appendChild(e); return e; };
+                if (S.exitDone) {
+                    mk('div').textContent = waitingFor.length ? 'You are in the exit. Waiting for: ' + waitingFor.map(p => p.name).join(', ') : 'Everyone is in the exit...';
+                } else {
+                    mk('div').textContent = at.map(p => p.name).join(', ') + (at.length > 1 ? ' are' : ' is') + ' at the exit. All living players must be in the exit to leave.';
+                    if (exitDismissed !== LC() + ':' + at.map(p => p.id).join(',')) {
+                        const row = mk('div', null, 'display:flex;gap:8px;margin-top:8px');
+                        const b1 = mk('button', row, 'flex:1;padding:6px 10px;border-radius:6px;border:1px solid #68778b;background:#2d7f7a;color:#fff;cursor:pointer');
+                        b1.textContent = 'Teleport to ' + at[0].name;
+                        b1.onclick = () => teleportToExit(at[0]);
+                        const b2 = mk('button', row, 'padding:6px 10px;border-radius:6px;border:1px solid #68778b;background:#394657;color:#fff;cursor:pointer');
+                        b2.textContent = 'Dismiss';
+                        b2.onclick = () => { exitDismissed = LC() + ':' + at.map(p => p.id).join(','); exitBox._key = null; exitToast(); };
+                    }
+                }
+                exitBox.style.display = 'block';
+            } catch (e) { }
+        }
+        function teleportToExit(p) {
+            try {
+                const c = p && (p.cur || (p.buf && p.buf.length ? p.buf[p.buf.length - 1] : null));
+                if (!c || !Number.isFinite(c.x) || !Number.isFinite(c.y) || p.lc !== LC() || S.dead) return;
+                Matter.Body.setPosition(player, { x: c.x, y: c.y }); Matter.Body.setVelocity(player, { x: 0, y: 0 });
+                m.pos.x = c.x; m.pos.y = c.y;
+                if (m.immuneCycle < m.cycle + 60) m.immuneCycle = m.cycle + 60;
+                say('teleported to ' + p.name);
+                exitDismissed = LC() + ':' + p.id;
+            } catch (e) { console.warn('[MP] teleport', e); }
+        }
+        function exitTick() {
+            if (S.exitDone && (S.dead || !insideExit())) setExitDone(false);
+            const sig = livingOthers().map(p => p.id + (p.ex ? '1' : '0')).join(',') + (S.exitDone ? 'm' : '') + LC();
+            if (sig !== S._exSig) { S._exSig = sig; exitToast(); }
+            if (S.isHost && (S.exitDone || livingOthers().some(p => p.ex))) exitEval();
         }
         function eliminate() {
             S.dead = true; S.deadLc = LC(); S.deadAt = now(); S.revAuth = Math.min(S.revAuth, S.deadLc);
@@ -1383,7 +1516,9 @@
                 S.remotePending = true;                                                   // consumed by the next clearMap
                 S.applying = true;
                 const wasChoosing = !!simulation.isChoosing;
+                adoptHostLevels();
                 try { level.nextLevel(); } catch (e) { console.warn('[MP] could not advance level', e); S.catchRunning = false; S.remotePending = false; return; } finally { S.applying = false; }
+                if (S.hostOl != null && LC() === S.hostLvLc && level.onLevel !== S.hostOl) level.onLevel = S.hostOl;   // land on exactly the host's level
                 // n-gon pauses on an info screen when entering "reactor"/"final". The player who reached the exit already saw it;
                 // following players must not be stalled for seconds on it. We are still inside the same task, so no frame ran
                 // between the pause and this undo and the game loop's frame chain is intact (do NOT request another frame).
@@ -1490,16 +1625,16 @@
             } catch (e) { }
         }
         const onClearPre = guard('clearMap.pre', () => {
-            destroyGhosts(); resetSync(); S.loading = true; S.loadingSince = now();
+            destroyGhosts(); resetSync(); S.loading = true; S.loadingSince = now(); S.exitDone = false; exitDismissed = ''; for (const p_ of S.peers.values()) p_.ex = false; try { exitToast(); } catch (e) { }
             for (const q_ of S.peers.values()) { q_.buf = []; q_.bl = null; q_.blAt = 0; q_.cur = null; q_.lastRecvT = 0; }
             if (S.starting) { S.starting = false; }
             else if (S.remotePending) { S.remotePending = false; }                  // level change requested by another player
             else if (S.inGame && S.together && !S.solo && hasPeers()) {              // we changed level: tell everybody
-                sendEv({ t: 'lvl', lc: LC() });
+                sendEv({ t: 'lvl', lc: LC(), lv: Array.isArray(level.levels) ? level.levels.slice(0, 64) : null, ol: level.onLevel });
             }
         });
         wrapFn(simulation, 'clearMap', 'simulation.clearMap', orig => function () { onClearPre(); return orig.apply(this, arguments); });
-        const onLevelStart = guard('level.start.post', () => { S.levelStartCycle = simulation.cycle; S.lvGraceUntil = now() + 1500; try { if (!S.dead && S.inGame && !S.solo && hasPeers() && m.immuneCycle < m.cycle + 90) m.immuneCycle = m.cycle + 90; } catch (e) { } S.inGame = true; S.starting = false; afterLevelLoaded(); });
+        const onLevelStart = guard('level.start.post', () => { wrapSubway(); S.levelStartCycle = simulation.cycle; S.lvGraceUntil = now() + 1500; try { if (!S.dead && S.inGame && !S.solo && hasPeers() && m.immuneCycle < m.cycle + 90) m.immuneCycle = m.cycle + 90; } catch (e) { } S.inGame = true; S.starting = false; afterLevelLoaded(); });
         // Build every level from the SAME random numbers on every client:
         //  1. the seed is derived from (run seed, level number), independent of anything else that happened in the run
         //  2. plain Math.random (used by some map generators for sizes, counts and drops) is swapped for the seeded generator
@@ -1567,8 +1702,16 @@
                     if (hostExtra) { try { hostExtra(this); } catch (e) { } }
                     trgPublish(this); return r;
                 }
+                const before = this.isOn;
                 const r = orig.apply(this, arguments);
-                if (hasPeers() && !S.solo) trgApply(this);
+                if (hasPeers() && !S.solo) {
+                    // a lever is a physical flap: the host can't feel a guest's push, so the guest reports it and the host moves the flap for everybody
+                    if (this.flip && before !== undefined && this.isOn !== before && now() - (this._mpReqAt || 0) > 300 && !S.dead && Math.hypot(m.pos.x - this.flip.position.x, m.pos.y - this.flip.position.y) < 200) {
+                        this._mpReqAt = now(); this._mpHoldUntil = now() + 500;
+                        sendEv({ t: 'trgReq', lc: LC(), i: this._mpTid, on: this.isOn ? 1 : 0 });
+                    }
+                    if (now() >= (this._mpHoldUntil || 0)) trgApply(this);
+                }
                 return r;
             };
             w._mpTrg = true; obj.query = w;
@@ -1588,7 +1731,14 @@
         H.trg = (p, d) => {
             if (S.isHost || !isHostPeer(p) || (d.lc | 0) !== LC() || typeof d.i !== 'string' || d.i.length > 40) return;
             S.trgState.set(d.i, { on: d.o, up: d.up, used: d.u });
-            const obj = S.trgObjs.get(d.i); if (obj) trgApply(obj);
+            const obj = S.trgObjs.get(d.i); if (obj) { obj._mpHoldUntil = 0; trgApply(obj); }
+        };
+        H.trgReq = (p, d) => {
+            if (!S.isHost || (d.lc | 0) !== LC() || typeof d.i !== 'string' || d.i.length > 40) return;
+            const o = S.trgObjs.get(d.i); if (!o || !o.flip || !p || p.dead) return;
+            const pos = p.cur; if (pos && Math.hypot(pos.x - o.flip.position.x, pos.y - o.flip.position.y) > 500) return;     // only someone standing at the lever can flip it
+            const lim = d.on ? (0.25 - 0.5) * Math.PI + 0.02 : (-0.25 - 0.5) * Math.PI - 0.02;
+            Matter.Body.setAngle(o.flip, lim); Matter.Body.setAngularVelocity(o.flip, 0);     // the lever's own query() then flips isOn and the host publishes it
         };
         H.trgs = (p, d) => {
             if (S.isHost || !isHostPeer(p) || (d.lc | 0) !== LC() || !Array.isArray(d.l)) return;
@@ -1802,8 +1952,31 @@
             }
             sendEv({ t: 'bfull', lc: LC(), done: true }, to);
         }
+        const isSubway = () => { try { return level.levels[level.onLevel] === 'subway'; } catch (e) { return false; } };
+        // The subway builds each station while a player walks into it (from that player's x). Every client builds the same station from the same seed, so the
+        // geometry (floors, doors, buttons) is identical wherever each player is; enemy spawns stay host-only (strays are removed on guests).
+        function wrapSubway() {
+            try {
+                if (!isSubway() || typeof level.custom !== 'function' || level.custom._mpSub) return;
+                const orig = level.custom, W = 9000; let stn = 0;
+                const w = function () {
+                    if (!hasPeers() || !S.together || S.solo || !S.inGame || typeof Math.hash !== 'function' || typeof Math.seededRandom !== 'function') return orig.apply(this, arguments);
+                    const x = m.pos.x; let n = stn;
+                    if (x > 0.55 * W + n * W) n++; else if (x < -0.55 * W + n * W) n--;
+                    if (n === stn) return orig.apply(this, arguments);
+                    stn = n;
+                    const rr = Math.random, rs = Math.seed, bl = S.buildingLevel;
+                    Math.seed = Math.abs(Math.hash(String(S.runSeed) + '|SUBWAY|' + LC() + '|' + n));
+                    Math.random = function () { return Math.seededRandom(); };
+                    S.buildingLevel = true;
+                    try { return orig.apply(this, arguments); }
+                    finally { Math.random = rr; Math.seed = rs; S.buildingLevel = bl; }
+                };
+                w._mpSub = true; level.custom = w;
+            } catch (e) { console.warn('[MP] subway hook', e); }
+        }
         function scanMapMovers() {
-            if (!S.isHost || !S.mapIds || S.solo) return null;
+            if (!S.isHost || !S.mapIds || S.solo || isSubway()) return null;
             const out = [], periodic = S.tickN % 40 === 0;
             if (S.tickN % 10 === 0) {                                                   // destroyed map bodies
                 const present = new Set(map), gone = [];
@@ -2445,7 +2618,7 @@
             for (const e of list) {
                 if (!Array.isArray(e) || e.length < 7 || typeof e[0] !== 'string' || !e.slice(1, 7).every(Number.isFinite)) continue;
                 const bd = bodyMap.get(e[0]);
-                if (!bd || bd === m.holdingTarget) continue;
+                if (!bd || bd === m.holdingTarget || bd.isMover) continue;            // v11: subway trains run locally on every client, a streamed position only fights that motion
                 if (fromHost) { if (bd._owner !== null && bd._owner !== p.id) continue; }
                 else if (bd._owner !== p.id) continue;
                 const nx = e[1] / 10, ny = e[2] / 10, dx = nx - bd.position.x, dy = ny - bd.position.y;
@@ -2572,7 +2745,7 @@
             return s;
         }
         function vmRec(code, args, prec) {
-            const c = VM.cur; if (!c || c.ops.length > 5000) return;
+            const c = VM.cur; if (!c || c.ops.length > 12000) return;
             c.ops.push(vmStr(code, args, prec));
         }
         function installRecorder() {
@@ -2739,10 +2912,10 @@
             const out = []; let size = 0;
             const items = [...VM.latest.entries()].filter(([k, g]) => g.f >= VM.sentFrame).sort((a, b2) => a[1].k - b2[1].k);
             for (const [k, g] of items) {
-                if (size + g.s.length > 9000) break;
+                if (size + g.s.length > 22000) break;
                 size += g.s.length + 40;
                 out.push([g.k, k, q(g.ax, 10) / 10, q(g.ay, 10) / 10, q(g.vx, 100) / 100, q(g.vy, 100) / 100, g.s]);
-                if (g.pk && g.f >= VM.sentFrame && size + g.pk.s.length < 9000) {                      // flash group: kind 10 + original kind
+                if (g.pk && g.f >= VM.sentFrame && size + g.pk.s.length < 22000) {                      // flash group: kind 10 + original kind
                     size += g.pk.s.length + 40;
                     out.push([10 + g.k, k + '*', q(g.pk.ax, 10) / 10, q(g.pk.ay, 10) / 10, q(g.pk.vx, 100) / 100, q(g.pk.vy, 100) / 100, g.pk.s]);
                 }
@@ -2756,7 +2929,7 @@
             if (!Array.isArray(list)) return null;
             const groups = []; let total = 0, hasHold = false;
             for (const e of list.slice(0, 160)) {
-                if (!Array.isArray(e) || e.length < 7 || typeof e[6] !== 'string' || e[6].length > 6000) continue;
+                if (!Array.isArray(e) || e.length < 7 || typeof e[6] !== 'string' || e[6].length > 22000) continue;
                 const kind = e[0] | 0, ax = Number(e[2]), ay = Number(e[3]), vx = Number(e[4]), vy = Number(e[5]);
                 if (![ax, ay, vx, vy].every(Number.isFinite) || Math.abs(vx) > 500 || Math.abs(vy) > 500) continue;
                 const ops = [];
@@ -2783,7 +2956,7 @@
                     else if (code === 't' && a.length === 3) { const x = Number(a[1]), y = Number(a[2]); if (Number.isFinite(x) && Number.isFinite(y)) { let tx = ''; try { tx = decodeURIComponent(a[0]).slice(0, 40); } catch (er) { } op = ['t', tx, x, y]; } }
                     if (op) ops.push(op);
                 }
-                total += ops.length; if (total > 8000) break;
+                total += ops.length; if (total > 20000) break;
                 if (ops.length) { groups.push({ k: kind, ax, ay, vx, vy, ops, key: String(e[1]) }); if (kind === 0) hasHold = true; }
             }
             return { g: groups, t: st, at: now(), hasHold };
@@ -3087,6 +3260,7 @@
             if (S.polyOut && S.polyOut.length && S.polyOut.length < 2500) pkt.bp = S.polyOut;
             const bk = [];
             for (const bd of bodyMap.values()) {
+                if (bd.isMover) continue;
                 // Include non-holdable shared doors and moving level machinery too.
                 if (S.isHost) { if (bd._owner !== null && bd._owner !== S.id) continue; }
                 else if (bd._owner !== S.id) continue;
@@ -3232,7 +3406,7 @@
                 if (!S.inGame || S.loading || S.solo) return;
                 wrapSpawns();
                 if (S.tickN % 4 === 0 && S.id && computeHost() !== S.hostId) refreshRole();   // hand the host role to / back from an active player
-                maintainGhosts(); checkMc(); runCatchup();
+                maintainGhosts(); checkMc(); runCatchup(); exitTick();
                 if (S.tickN % 150 === 0) pruneState();
                 if (!hasPeers()) { opsQ = []; dropQ = []; ownPuQ = []; spawnQ = []; deathQ = []; dmgOut.clear(); pvpOut.clear(); mfxQ = []; impOut.clear(); scanWorld(); return; }
                 if (S.tickN % 20 === 0) { sendHeartbeat(); watchLinks(); }
