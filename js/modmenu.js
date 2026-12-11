@@ -22,7 +22,7 @@
   "use strict";
   if (window.NMM && window.NMM.version) { try { window.NMM.toggle(); } catch (e) {} return; }
 
-  const VERSION = "1.1.0";
+  const VERSION = "1.1.1";
   const STORE = "nmm.state.v1";
   const TAU = Math.PI * 2;
   const NM = (window.NMM = { version: VERSION, mods: [], byId: {}, active: [], proj: [], fps: 60 });
@@ -31,6 +31,8 @@
   const ready = () =>
     typeof m !== "undefined" && typeof b !== "undefined" && typeof simulation !== "undefined" &&
     typeof player !== "undefined" && typeof Matter !== "undefined" && typeof ctx !== "undefined";
+  // the menu itself only needs the page; n-gon only creates `player` once the title page or a run starts
+  const pageReady = () => typeof simulation !== "undefined" && typeof m !== "undefined" && !!document.body;
   const hasTech = () => typeof tech !== "undefined" && Array.isArray(tech.tech);
 
   NM.log = (t) => {
@@ -41,6 +43,7 @@
   };
   NM.dmg = () => {
     try {
+      if (typeof m.damageDone === "number" && isFinite(m.damageDone)) return m.damageDone; // current n-gon
       if (hasTech() && typeof tech.damageFromTech === "function") return tech.damageFromTech();
       if (typeof m.dmgScale === "number") return m.dmgScale;
     } catch (e) {}
@@ -52,7 +55,7 @@
   };
   NM.hurtSelf = (x) => { m.health = Math.max(0.01, m.health - x); m.displayHealth && m.displayHealth(); };
   NM.mobs = () => (typeof mob !== "undefined" ? mob : []);
-  NM.inWorld = () => ready() && m.alive;
+  NM.inWorld = () => ready() && m.alive && !simulation.onTitlePage;
   NM.grav = () => (typeof simulation.g === "number" ? simulation.g : 0.0024);
   NM.scale = () => (typeof b.fireCDscale === "number" ? b.fireCDscale : 1);
   NM.cd = (frames) => { m.fireCDcycle = m.cycle + Math.max(1, Math.floor(frames * NM.scale())); };
@@ -278,6 +281,13 @@
     if (n) NM.log(`<em>//${n} mod${n > 1 ? "s" : ""} on</em>`);
     NM.render && NM.render();
   };
+  // back on the title page: switch every mod off so nothing touches the title world, selections are kept for the next run
+  NM.teardown = () => {
+    NM.running = false;
+    for (const mod of NM.mods) if (mod.on) NM.setOn(mod.id, false, true);
+    NM.proj.length = 0;
+    NM.render && NM.render();
+  };
   const wrapStart = (obj, key) => {
     if (!obj || typeof obj[key] !== "function" || obj[key].__nmm) return;
     const o = obj[key];
@@ -294,11 +304,20 @@
   /* -------------------------------------------------------------- hooks */
   NM.world = () => {
     if (NM._wc === m.cycle) return;
+    // only in the real game frame: not on the title page, not in n-gon's damage after-image loop (which calls m.draw many times)
+    if (simulation.onTitlePage || !m.alive || ctx.globalCompositeOperation !== "source-over") return;
     NM._wc = m.cycle;
-    for (const mod of NM.active) if (mod.tick) run(mod, "tick");
-    updateProj();
-    for (const mod of NM.active) if (mod.draw) { ctx.save(); run(mod, "draw"); ctx.restore(); }
-    ctx.save(); drawProj(); ctx.restore();
+    const t = ctx.getTransform ? ctx.getTransform() : null;
+    try {
+      for (const mod of NM.active) if (mod.tick) run(mod, "tick");
+      try { updateProj(); } catch (e) { NM.proj.length = 0; console.warn("[mod menu]", e); }
+      for (const mod of NM.active) if (mod.draw) { ctx.save(); try { run(mod, "draw"); } finally { ctx.restore(); } }
+      ctx.save(); try { drawProj(); } catch (e) { NM.proj.length = 0; } finally { ctx.restore(); }
+    } finally {
+      // whatever a mod did, hand the camera transform back exactly as n-gon set it
+      if (t) ctx.setTransform(t);
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    }
   };
   NM.afterLook = () => { for (const mod of NM.active) if (mod.look) run(mod, "look"); };
   // n-gon swaps m.draw / m.look for skins and tech, so the wrappers are re-applied whenever they go missing
@@ -306,12 +325,12 @@
     if (!NM.running || !NM.active.length) return;
     if (typeof m.draw === "function" && !m.draw.__nmm) {
       const o = m.draw;
-      const w = function () { const r = o.apply(this, arguments); try { NM.world(); } catch (e) { console.warn(e); } return r; };
+      const w = function () { const r = o.apply(this, arguments); if (NM.running) { try { NM.world(); } catch (e) { console.warn("[mod menu]", e); } } return r; };
       w.__nmm = true; m.draw = w;
     }
     if (NM.active.some((x) => x.look) && typeof m.look === "function" && !m.look.__nmm) {
       const o = m.look;
-      const w = function () { const r = o.apply(this, arguments); try { NM.afterLook(); } catch (e) {} return r; };
+      const w = function () { const r = o.apply(this, arguments); if (NM.running && !simulation.onTitlePage) { try { NM.afterLook(); } catch (e) {} } return r; };
       w.__nmm = true; m.look = w;
     }
   };
@@ -1305,7 +1324,7 @@
 .nmm-cat span{flex:1}
 .nmm-cat em{font-style:normal;font-size:12px;color:#666}
 .nmm-cat:hover{background:#f2f4f5}
-.nmm-cat[aria-current="true"]{background:#000;color:#fff}
+#nmm-root .nmm-cat[aria-current="true"]{background:#000;color:#fff}
 .nmm-cat[aria-current="true"] svg{stroke:#fff}
 .nmm-cat[aria-current="true"] em{color:#ccc}
 .nmm-list{overflow:auto;padding:0 0 20px}
@@ -1553,6 +1572,7 @@
     acc += t - lastT; lastT = t; frames++;
     if (acc > 500) { NM.fps = Math.round((1000 * frames) / acc); acc = 0; frames = 0; }
     if (!ready()) return;
+    if (NM.running && simulation.onTitlePage) NM.teardown();
     wrapHooks();
     const k = levelKey();
     if (k !== NM._lk) {
@@ -1567,12 +1587,13 @@
     // aliases for very old n-gon builds
     if (typeof simulation === "undefined" && typeof game !== "undefined") window.simulation = game;
     if (typeof m === "undefined" && typeof mech !== "undefined") window.m = mech;
-    if (!ready() || !document.body) return setTimeout(boot, 250);
+    if (!pageReady()) return setTimeout(boot, 250);
     buildUI();
     wrapStart(simulation, "startGame");
     if (typeof saveGame !== "undefined") wrapStart(saveGame, "continueRun");
     NM.render();
     requestAnimationFrame(frame);
+    window.addEventListener("resize", () => { try { drawHUD(); } catch (e) {} });
     console.log(`%cn-gon mod menu v${VERSION} loaded: open the mods tab or press \``, "font-weight:bold");
   };
   boot();
