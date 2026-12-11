@@ -1455,16 +1455,19 @@
     const st = document.createElement("style"); st.id = "nmm-style"; st.textContent = CSS; document.head.appendChild(st);
     hud = document.createElement("canvas"); hud.id = "nmm-hud"; document.body.appendChild(hud); hg = hud.getContext("2d");
     toasts = document.createElement("div"); toasts.id = "nmm-toasts"; toasts.setAttribute("aria-live", "polite"); document.body.appendChild(toasts);
-    // "mods" tab in the main menu's left column, next to settings / multiplayer / music
-    const info = document.getElementById("info");
-    if (info) {
-      const wrap = document.createElement("div");
-      wrap.innerHTML = `<details id="mods-details" name="front-page-group"><summary>mods</summary></details>`;
-      tab = wrap.querySelector("summary");
-      tab.addEventListener("click", (e) => { e.preventDefault(); NM.open(); });
-      const mp = document.getElementById("multiplayer-details") || document.getElementById("settings-details");
-      const after = mp && mp.parentElement && mp.parentElement.parentElement === info ? mp.parentElement : null;
-      if (after) after.after(wrap); else info.appendChild(wrap);
+    // "mods" tab in the main menu's left column (the <details id="mods-details"> in index.html)
+    tab = document.getElementById("mods-summary") || (document.getElementById("mods-details") && document.getElementById("mods-details").querySelector("summary"));
+    if (!tab) {
+      // fallback if index.html doesn't have the tab yet
+      const info = document.getElementById("info");
+      if (info) {
+        const wrap = document.createElement("div");
+        wrap.innerHTML = `<details id="mods-details" name="front-page-group"><summary id="mods-summary">mods</summary></details>`;
+        tab = wrap.querySelector("summary");
+        tab.addEventListener("click", (e) => { e.preventDefault(); NM.open(); });
+        const mp = document.getElementById("multiplayer-details");
+        if (mp && mp.parentElement && mp.parentElement.parentElement === info) mp.parentElement.after(wrap); else info.appendChild(wrap);
+      }
     }
     // the built-in gamepad mod replaces the remote controller script button in settings
     const gp = document.getElementById("enable-gamepad");
