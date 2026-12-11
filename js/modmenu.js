@@ -20,15 +20,7 @@
    ========================================================================== */
 (() => {
   "use strict";
-  // Reuse an already booted instance, but do not let a half-initialized copy
-  // prevent this script from rebuilding the menu.
-  if (window.NMM && window.NMM.version && window.NMM.booted && typeof window.NMM.toggle === "function") {
-    try { window.NMM.toggle(); } catch (e) {}
-    return;
-  }
-  if (window.NMM && !window.NMM.booted) {
-    try { delete window.NMM; } catch (e) { window.NMM = undefined; }
-  }
+  if (window.NMM && window.NMM.version) { try { window.NMM.toggle(); } catch (e) {} return; }
 
   const VERSION = "1.1.1";
   const STORE = "nmm.state.v1";
@@ -1493,7 +1485,7 @@
     } catch (e) {}
     root.classList.add("open");
     NM.render();
-    setTimeout(() => { if (search && root && root.classList.contains("open")) search.focus(); }, 30);
+    setTimeout(() => search.focus(), 30);
   };
   NM.close = () => {
     if (!NM.isOpen()) return;
@@ -1516,22 +1508,10 @@
         const wrap = document.createElement("div");
         wrap.innerHTML = `<details id="mods-details" name="front-page-group"><summary id="mods-summary">mods</summary></details>`;
         tab = wrap.querySelector("summary");
+        tab.addEventListener("click", (e) => { e.preventDefault(); NM.open(); });
         const mp = document.getElementById("multiplayer-details");
         if (mp && mp.parentElement && mp.parentElement.parentElement === info) mp.parentElement.after(wrap); else info.appendChild(wrap);
       }
-    }
-    // Always intercept the tab, including when it came from the game's own
-    // index.html. Otherwise the native <details> only expands/collapses.
-    if (tab) {
-      tab.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const details = tab.closest("details");
-        if (details) details.open = false;
-        NM.open();
-      });
-      tab.setAttribute("role", "button");
-      tab.setAttribute("aria-haspopup", "dialog");
     }
     // the built-in gamepad mod replaces the remote controller script button in settings
     const gp = document.getElementById("enable-gamepad");
@@ -1634,7 +1614,6 @@
     if (typeof m === "undefined" && typeof mech !== "undefined") window.m = mech;
     if (!pageReady()) return setTimeout(boot, 250);
     buildUI();
-    NM.booted = true;
     wrapStart(simulation, "startGame");
     if (typeof saveGame !== "undefined") wrapStart(saveGame, "continueRun");
     NM.render();
