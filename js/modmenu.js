@@ -1,7 +1,9 @@
 /* ==========================================================================
    n-gon mod menu  (NMM)  v1.0.0
    One file. Load it after n-gon's own scripts (or paste it in the console).
-   Press ` (backtick) or click the hexagon in the corner to open the menu.
+   Open it from the "mods" tab on the main menu (or press ` at any time).
+   Tick the mods you want: they switch on when you start a run, and any
+   change you make during a run applies right away.
 
    Every mod below is a self-contained rewrite that only talks to n-gon
    through a small compatibility layer (NM.*), so mods can be switched on
@@ -20,7 +22,7 @@
   "use strict";
   if (window.NMM && window.NMM.version) { try { window.NMM.toggle(); } catch (e) {} return; }
 
-  const VERSION = "1.0.0";
+  const VERSION = "1.1.0";
   const STORE = "nmm.state.v1";
   const TAU = Math.PI * 2;
   const NM = (window.NMM = { version: VERSION, mods: [], byId: {}, active: [], proj: [], fps: 60 });
@@ -87,7 +89,7 @@
   NM.refreshGunHUD = () => { try { simulation.makeGunHUD && simulation.makeGunHUD(); simulation.updateGunHUD && simulation.updateGunHUD(); } catch (e) {} };
   NM.addGun = (def) => {
     if (b.guns.some((g) => g.name === def.name)) return;
-    const g = Object.assign({ have: false, ammo: Infinity, ammoPack: Infinity, do() {} }, def);
+    const g = Object.assign({ have: false, ammo: Infinity, ammoPack: Infinity, isEasyToAim: false, do() {}, chooseFireMethod() {} }, def);
     g.defaultAmmoPack = g.ammoPack;
     if (!g.descriptionFunction) g.descriptionFunction = () => g.description;
     b.guns.push(g);
@@ -201,11 +203,10 @@
   /* ------------------------------------------------------- mod registry */
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) {}
-  NM.ui = Object.assign({ fab: true }, saved.__ui || {});
   NM.save = () => {
     try {
-      const o = { __ui: NM.ui };
-      for (const mod of NM.mods) o[mod.id] = { on: !!mod.on, cfg: mod.cfg };
+      const o = {};
+      for (const mod of NM.mods) o[mod.id] = { sel: !!mod.sel, cfg: mod.cfg };
       localStorage.setItem(STORE, JSON.stringify(o));
     } catch (e) {}
   };
@@ -215,7 +216,7 @@
     mod.cfg = defaults(mod);
     const sv = saved[mod.id];
     if (sv && sv.cfg) for (const k in sv.cfg) if (k in mod.cfg) mod.cfg[k] = sv.cfg[k];
-    mod.wanted = !!(sv && sv.on);
+    mod.sel = !!(sv && (sv.sel || sv.on));
     NM.mods.push(mod); NM.byId[mod.id] = mod;
     return mod;
   };
@@ -252,6 +253,44 @@
     NM.render && NM.render();
   };
 
+  /* ---------------------------------------------------------- selection */
+  // mods are only *selected* on the title screen; they switch on when a run starts
+  NM.running = false;
+  NM.select = (id, sel, quiet) => {
+    const mod = NM.byId[id];
+    if (!mod || mod.sel === sel) return;
+    if (sel) for (const cid of mod.conflicts) {
+      const o = NM.byId[cid];
+      if (o && o.sel) { NM.select(cid, false, true); NM.toast(`Unselected ${o.name} because it conflicts with ${mod.name}`); }
+    }
+    mod.sel = sel;
+    if (NM.running) NM.setOn(id, sel, true);
+    if (!quiet) NM.toast(`${mod.name} ${sel ? "selected" : "unselected"}${NM.running ? "" : sel ? ". It turns on when you start a run" : ""}`);
+    NM.save();
+    NM.render && NM.render();
+  };
+  NM.applySelection = () => {
+    NM.running = true;
+    NM.proj.length = 0;
+    for (const mod of NM.mods) if (mod.on) NM.setOn(mod.id, false, true);
+    let n = 0;
+    for (const mod of NM.mods) if (mod.sel) { NM.setOn(mod.id, true, true); if (mod.on) n++; }
+    if (n) NM.log(`<em>//${n} mod${n > 1 ? "s" : ""} on</em>`);
+    NM.render && NM.render();
+  };
+  const wrapStart = (obj, key) => {
+    if (!obj || typeof obj[key] !== "function" || obj[key].__nmm) return;
+    const o = obj[key];
+    const w = function () {
+      const r = o.apply(this, arguments);
+      const go = () => { try { NM.applySelection(); } catch (e) { console.error("[mod menu]", e); } };
+      if (r && typeof r.then === "function") r.then(go, go); else go();
+      return r;
+    };
+    w.__nmm = true;
+    obj[key] = w;
+  };
+
   /* -------------------------------------------------------------- hooks */
   NM.world = () => {
     if (NM._wc === m.cycle) return;
@@ -264,12 +303,13 @@
   NM.afterLook = () => { for (const mod of NM.active) if (mod.look) run(mod, "look"); };
   // n-gon swaps m.draw / m.look for skins and tech, so the wrappers are re-applied whenever they go missing
   const wrapHooks = () => {
+    if (!NM.running || !NM.active.length) return;
     if (typeof m.draw === "function" && !m.draw.__nmm) {
       const o = m.draw;
       const w = function () { const r = o.apply(this, arguments); try { NM.world(); } catch (e) { console.warn(e); } return r; };
       w.__nmm = true; m.draw = w;
     }
-    if (typeof m.look === "function" && !m.look.__nmm) {
+    if (NM.active.some((x) => x.look) && typeof m.look === "function" && !m.look.__nmm) {
       const o = m.look;
       const w = function () { const r = o.apply(this, arguments); try { NM.afterLook(); } catch (e) {} return r; };
       w.__nmm = true; m.look = w;
@@ -1273,10 +1313,14 @@
 .nmm-group svg{width:14px;height:14px;fill:var(--c);stroke:none}
 .nmm-row{display:grid;grid-template-columns:52px 1fr auto;gap:4px 10px;padding:12px 18px 12px 10px;border-bottom:1px solid #e2e5e8;align-items:start}
 .nmm-row:hover{background:#fafbfc}
-.nmm-tog{width:40px;height:40px;border:0;background:none;padding:3px;cursor:pointer}
-.nmm-tog svg{width:34px;height:34px;fill:#fff;stroke:#000;stroke-width:2.2;transition:transform .3s,fill .2s}
-.nmm-tog[aria-pressed="true"] svg{fill:var(--c);transform:rotate(var(--r))}
-.nmm-tog:hover svg{stroke-width:3}
+.nmm-pick{display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;font-size:11px;color:#555;user-select:none}
+.nmm-pick input{position:absolute;opacity:0;width:1px;height:1px}
+.nmm-pick svg{width:34px;height:34px;fill:#fff;stroke:#000;stroke-width:2.2;transition:transform .3s,fill .2s}
+.nmm-pick:hover svg{stroke-width:3}
+.nmm-pick input:checked+svg{fill:var(--c);transform:rotate(var(--r))}
+.nmm-pick input:focus-visible+svg{outline:2px solid #0a6fb3;outline-offset:2px}
+.nmm-row.sel{background:color-mix(in srgb,var(--c) 7%,#fff)}
+.nmm-name label{cursor:pointer}
 .nmm-name{font-weight:bold;font-size:15px}
 .nmm-src{font-size:12px;color:#6b7075;margin-left:8px}
 .nmm-desc{grid-column:2;color:#30353a;max-width:70ch;margin-top:2px}
@@ -1298,19 +1342,15 @@
 .nmm-foot .nmm-count{font-weight:bold}
 .nmm-foot .nmm-hint{color:#666;margin-right:auto}
 .nmm-foot label{display:flex;gap:6px;align-items:center}
-#nmm-fab{position:fixed;right:12px;bottom:12px;z-index:99999;width:42px;height:42px;border:0;background:none;padding:0;cursor:pointer;opacity:.55}
-#nmm-fab:hover,#nmm-fab:focus-visible{opacity:1}
-#nmm-fab svg{width:42px;height:42px;fill:#fff;stroke:#000;stroke-width:2.5}
-#nmm-fab span{position:absolute;inset:0;display:grid;place-items:center;font:bold 10px Arial,sans-serif;color:#000}
 #nmm-toasts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:100001;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
 .nmm-toast{background:#fff;border:1.5px solid #000;padding:7px 14px;font:13px Arial,Helvetica,sans-serif;box-shadow:4px 4px 0 rgba(0,0,0,.1);transition:opacity .3s}
 .nmm-toast.bad{border-color:#c00;color:#900}
 #nmm-hud{position:fixed;inset:0;z-index:5;pointer-events:none}
 @media (max-width:720px){.nmm-body{grid-template-columns:1fr}.nmm-rail{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid #000;padding:0}.nmm-cat{width:auto;white-space:nowrap}.nmm-row{grid-template-columns:46px 1fr}.nmm-acts{grid-column:2;grid-row:auto}.nmm-set{grid-column:2}}
-@media (prefers-reduced-motion:reduce){.nmm-logo,.nmm-tog svg,.nmm-toast{transition:none}}
+@media (prefers-reduced-motion:reduce){.nmm-logo,.nmm-pick svg,.nmm-toast{transition:none}}
 `;
 
-  let root, list, rail, search, countEl, fab, hud, hg, toasts;
+  let root, list, rail, search, countEl, hintEl, tab, hud, hg, toasts;
   const ui = { cat: "all", q: "", open: new Set() };
 
   NM.toast = (msg, bad) => {
@@ -1331,7 +1371,7 @@
       else if (s.type === "toggle") parts.push(`<label><span>${esc(s.label)}</span><input type="checkbox" data-set="${k}" ${v ? "checked" : ""}></label>`);
       else if (s.type === "select") parts.push(`<label><span>${esc(s.label)}</span><span></span><select data-set="${k}">${s.options.map((o) => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label>`);
       else if (s.type === "color") parts.push(`<label><span>${esc(s.label)}</span><input type="color" data-set="${k}" value="${esc(v)}"></label>`);
-      else if (s.type === "button") btns.push(`<button class="nmm-btn" data-run="${k}" ${mod.on ? "" : "disabled"}>${esc(s.label)}</button>`);
+      else if (s.type === "button") btns.push(`<button class="nmm-btn" data-run="${k}" ${mod.on && NM.running ? "" : "disabled"} title="${mod.on && NM.running ? "" : "Works during a run"}">${esc(s.label)}</button>`);
     }
     if (btns.length) parts.push(`<div class="nmm-btns">${btns.join("")}</div>`);
     const hasDefaults = Object.values(mod.settings).some((s) => s.type !== "button");
@@ -1340,18 +1380,18 @@
   };
 
   const rowHTML = (mod) => {
-    const c = CAT[mod.cat], live = NM.inWorld() && mod.on;
+    const c = CAT[mod.cat], live = NM.running && NM.inWorld() && mod.on;
     let equip = "";
     if (mod.equip) {
       const label = mod.equip.gun ? (NM.hasGun(mod.equip.gun) ? "Equipped" : "Equip") : mod.equip.field ? (mod.on && NM.fieldOn(mod.equip.field) ? "Equipped" : "Equip") : "Give tech";
       const done = label === "Equipped";
-      equip = `<button class="nmm-btn" data-act="equip" ${live && !done ? "" : "disabled"} title="${live ? "" : "Turn the mod on and start a run first"}">${label}</button>`;
+      equip = `<button class="nmm-btn" data-act="equip" ${live && !done ? "" : "disabled"} title="${live ? "" : "Select the mod and start a run first"}">${label}</button>`;
     }
     const hasSet = Object.keys(mod.settings).length > 0, open = ui.open.has(mod.id);
     const conf = mod.conflicts.length ? `<div class="nmm-warn">Can't be on at the same time as ${mod.conflicts.map((id) => esc(NM.byId[id].name)).join(", ")}</div>` : "";
-    return `<div class="nmm-row" data-id="${mod.id}" style="--c:${c.color};--r:${180 / c.n}deg">
-      <button class="nmm-tog" data-act="toggle" aria-pressed="${mod.on}" aria-label="${mod.on ? "Turn off" : "Turn on"} ${esc(mod.name)}">${shape(c.n)}</button>
-      <div><span class="nmm-name">${esc(mod.name)}</span><span class="nmm-src">${esc(mod.src)}</span></div>
+    return `<div class="nmm-row${mod.sel ? " sel" : ""}" data-id="${mod.id}" style="--c:${c.color};--r:${180 / c.n}deg">
+      <label class="nmm-pick"><input type="checkbox" id="nmm-p-${mod.id}" data-pick ${mod.sel ? "checked" : ""} aria-label="Use ${esc(mod.name)}">${shape(c.n)}<span>${mod.sel ? "on" : "off"}</span></label>
+      <div><span class="nmm-name"><label for="nmm-p-${mod.id}">${esc(mod.name)}</label></span><span class="nmm-src">${esc(mod.src)}</span></div>
       <div class="nmm-acts">${equip}${hasSet ? `<button class="nmm-btn" data-act="settings" aria-expanded="${open}">${open ? "Hide settings" : "Settings"}</button>` : ""}</div>
       <div class="nmm-desc">${esc(mod.desc)}</div>${conf}
       ${open ? `<div class="nmm-set">${ctlHTML(mod)}</div>` : ""}
@@ -1364,7 +1404,7 @@
     const match = (mod) => !q || `${mod.name} ${mod.desc} ${mod.src}`.toLowerCase().includes(q);
     rail.innerHTML = CATS.map((c) => {
       const ms = NM.mods.filter((x) => (c.id === "all" || x.cat === c.id));
-      return `<button class="nmm-cat" data-cat="${c.id}" aria-current="${ui.cat === c.id}" style="--c:${c.color}">${shape(c.n)}<span>${esc(c.name)}</span><em>${ms.filter((x) => x.on).length}/${ms.length}</em></button>`;
+      return `<button class="nmm-cat" data-cat="${c.id}" aria-current="${ui.cat === c.id}" style="--c:${c.color}">${shape(c.n)}<span>${esc(c.name)}</span><em>${ms.filter((x) => x.sel).length}/${ms.length}</em></button>`;
     }).join("");
     let html = "";
     const cats = ui.cat === "all" ? CATS.slice(1) : [CAT[ui.cat]];
@@ -1375,9 +1415,12 @@
       html += ms.map(rowHTML).join("");
     }
     list.innerHTML = html || `<div class="nmm-empty">No mods match “${esc(ui.q)}”. Try a gun, field or feature name.</div>`;
-    const on = NM.mods.filter((x) => x.on).length;
-    countEl.textContent = `${on} of ${NM.mods.length} mods on`;
-    fab.style.display = NM.ui.fab ? "" : "none";
+    const sel = NM.mods.filter((x) => x.sel).length;
+    countEl.textContent = `${sel} of ${NM.mods.length} selected`;
+    hintEl.textContent = NM.running ? "Changes apply right away. Press ` to close." : "Selected mods turn on when you start a run.";
+    if (tab) tab.textContent = sel ? `mods (${sel})` : "mods";
+    const gp = document.getElementById("enable-gamepad");
+    if (gp) gp.style.stroke = NM.byId.gamepad.sel ? "#0b5" : "";
   };
 
   const setCfg = (mod, k, el) => {
@@ -1394,7 +1437,7 @@
     if (!root || NM.isOpen()) return;
     NM._paused = false;
     try {
-      if (NM.inWorld() && !simulation.paused && !simulation.isChoosing) { NM.press((input.key && input.key.pause) || "KeyP", "p"); NM._paused = !!simulation.paused; }
+      if (NM.running && NM.inWorld() && !simulation.paused && !simulation.isChoosing) { NM.press((input.key && input.key.pause) || "KeyP", "p"); NM._paused = !!simulation.paused; }
     } catch (e) {}
     root.classList.add("open");
     NM.render();
@@ -1412,8 +1455,20 @@
     const st = document.createElement("style"); st.id = "nmm-style"; st.textContent = CSS; document.head.appendChild(st);
     hud = document.createElement("canvas"); hud.id = "nmm-hud"; document.body.appendChild(hud); hg = hud.getContext("2d");
     toasts = document.createElement("div"); toasts.id = "nmm-toasts"; toasts.setAttribute("aria-live", "polite"); document.body.appendChild(toasts);
-    fab = document.createElement("button"); fab.id = "nmm-fab"; fab.title = "Mods (`)"; fab.setAttribute("aria-label", "Open mod menu");
-    fab.innerHTML = `${shape(6)}<span>mods</span>`; fab.onclick = () => NM.toggle(); document.body.appendChild(fab);
+    // "mods" tab in the main menu's left column, next to settings / multiplayer / music
+    const info = document.getElementById("info");
+    if (info) {
+      const wrap = document.createElement("div");
+      wrap.innerHTML = `<details id="mods-details" name="front-page-group"><summary>mods</summary></details>`;
+      tab = wrap.querySelector("summary");
+      tab.addEventListener("click", (e) => { e.preventDefault(); NM.open(); });
+      const mp = document.getElementById("multiplayer-details") || document.getElementById("settings-details");
+      const after = mp && mp.parentElement && mp.parentElement.parentElement === info ? mp.parentElement : null;
+      if (after) after.after(wrap); else info.appendChild(wrap);
+    }
+    // the built-in gamepad mod replaces the remote controller script button in settings
+    const gp = document.getElementById("enable-gamepad");
+    if (gp) gp.onclick = () => NM.select("gamepad", !NM.byId.gamepad.sel);
 
     root = document.createElement("div"); root.id = "nmm-root";
     root.innerHTML = `<div class="nmm-panel" role="dialog" aria-modal="true" aria-labelledby="nmm-t">
@@ -1422,12 +1477,12 @@
         <input class="nmm-search" type="search" placeholder="Search mods" aria-label="Search mods">
         <button class="nmm-x" data-act="close" aria-label="Close">×</button></div>
       <div class="nmm-body"><nav class="nmm-rail" aria-label="Categories"></nav><main class="nmm-list"></main></div>
-      <div class="nmm-foot"><span class="nmm-count"></span><span class="nmm-hint">Press \` to open or close. Changes save automatically.</span>
-        <label><input type="checkbox" data-ui="fab" ${NM.ui.fab ? "checked" : ""}> Corner button</label>
-        <button class="nmm-btn" data-act="alloff">Turn all off</button>
-        <button class="nmm-btn" data-act="close">Close</button></div></div>`;
+      <div class="nmm-foot"><span class="nmm-count"></span><span class="nmm-hint"></span>
+        <button class="nmm-btn" data-act="allon">Select all</button>
+        <button class="nmm-btn" data-act="alloff">Clear selection</button>
+        <button class="nmm-btn" data-act="close">Done</button></div></div>`;
     document.body.appendChild(root);
-    list = root.querySelector(".nmm-list"); rail = root.querySelector(".nmm-rail"); search = root.querySelector(".nmm-search"); countEl = root.querySelector(".nmm-count");
+    list = root.querySelector(".nmm-list"); rail = root.querySelector(".nmm-rail"); search = root.querySelector(".nmm-search"); countEl = root.querySelector(".nmm-count"); hintEl = root.querySelector(".nmm-hint");
 
     root.addEventListener("mousedown", (e) => { if (e.target === root) NM.close(); });
     search.addEventListener("input", () => { ui.q = search.value; NM.render(); });
@@ -1446,10 +1501,10 @@
       if (!act) return;
       const a = act.dataset.act;
       if (a === "close") return NM.close();
-      if (a === "alloff") { NM.mods.filter((x) => x.on).forEach((x) => NM.setOn(x.id, false, true)); NM.toast("All mods off"); return NM.render(); }
+      if (a === "alloff") { NM.mods.filter((x) => x.sel).forEach((x) => NM.select(x.id, false, true)); NM.toast("Selection cleared"); return NM.render(); }
+      if (a === "allon") { NM.mods.filter((x) => !x.sel && !x.conflicts.some((c) => NM.byId[c].sel)).forEach((x) => NM.select(x.id, true, true)); NM.toast("All mods selected (aim assist stays off because it conflicts with gamepad)"); return NM.render(); }
       if (!mod) return;
-      if (a === "toggle") NM.setOn(mod.id, !mod.on);
-      else if (a === "settings") { ui.open.has(mod.id) ? ui.open.delete(mod.id) : ui.open.add(mod.id); NM.render(); }
+      if (a === "settings") { ui.open.has(mod.id) ? ui.open.delete(mod.id) : ui.open.add(mod.id); NM.render(); }
       else if (a === "defaults") { mod.cfg = defaults(mod); mod.onSettings && run(mod, "onSettings"); NM.save(); NM.render(); NM.toast(`${mod.name} settings reset`); }
       else if (a === "equip") {
         const q = mod.equip;
@@ -1461,8 +1516,8 @@
     });
     root.addEventListener("input", (e) => {
       const el = e.target;
-      if (el.dataset.ui) { NM.ui[el.dataset.ui] = el.checked; NM.save(); NM.render(); return; }
       const row = el.closest(".nmm-row");
+      if (row && el.hasAttribute("data-pick")) { NM.select(row.dataset.id, el.checked); return; }
       if (row && el.dataset.set) setCfg(NM.byId[row.dataset.id], el.dataset.set, el);
     });
     // keyboard: backtick toggles; while open, keys never reach the game
@@ -1487,7 +1542,7 @@
     if (hud.width !== Math.round(W * dpr) || hud.height !== Math.round(H * dpr)) { hud.width = Math.round(W * dpr); hud.height = Math.round(H * dpr); hud.style.width = W + "px"; hud.style.height = H + "px"; }
     hg.setTransform(dpr, 0, 0, dpr, 0, 0);
     hg.clearRect(0, 0, W, H);
-    if (!NM.inWorld() || simulation.paused || simulation.isChoosing) return;
+    if (!NM.running || !NM.inWorld() || simulation.paused || simulation.isChoosing) return;
     for (const mod of NM.active) if (mod.hud) { hg.save(); run(mod, "hud", hg, W, H); hg.restore(); }
   };
   const frame = (t) => {
@@ -1511,10 +1566,11 @@
     if (typeof m === "undefined" && typeof mech !== "undefined") window.m = mech;
     if (!ready() || !document.body) return setTimeout(boot, 250);
     buildUI();
-    for (const mod of NM.mods) if (mod.wanted) NM.setOn(mod.id, true, true);
+    wrapStart(simulation, "startGame");
+    if (typeof saveGame !== "undefined") wrapStart(saveGame, "continueRun");
     NM.render();
     requestAnimationFrame(frame);
-    console.log(`%cn-gon mod menu v${VERSION} loaded: press \` to open`, "font-weight:bold");
+    console.log(`%cn-gon mod menu v${VERSION} loaded: open the mods tab or press \``, "font-weight:bold");
   };
   boot();
 })();
