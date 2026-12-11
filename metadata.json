@@ -1,0 +1,5 @@
+{
+  "name": "n-gon",
+  "description": "Browser-based side-scrolling video game with the matter.js physics engine.",
+  "requestFramePermissions": []
+}

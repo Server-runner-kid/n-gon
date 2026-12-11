@@ -316,20 +316,47 @@
                 if (gen !== peerGen) return;
                 const order = S.serverOrder || serverList();
                 const srv = order[netRetry % order.length];
-                const p = new Peer(idFor(S.baseName, attempt), peerOpts(1, srv));
-                peer = p; p._srv = srv; S.primarySrv = srv; let opened = false;
+                const p = new Peer(idFor(S.baseName, attempt), peerOpts(0, srv));
+                peer = p; p._srv = srv; S.primarySrv = srv; let opened = false, reconnecting = false, reconnectTry = 0, reconnectTimer = null;
                 setTimeout(() => {                                   // no answer from the server after 10 s: try again
                     if (gen !== peerGen || opened || peer !== p) return;
                     try { p.destroy(); } catch (er) { }
                     netRetry++; ui.status('connecting to the PeerJS server (try ' + netRetry + ')...');
                     tryOpen();
                 }, Math.min(10000 + 4000 * netRetry, 25000));
+                const schedulePeerReconnect = () => {
+                    if (gen !== peerGen || p.destroyed || S.tearing || reconnecting || reconnectTimer) return;
+                    reconnecting = true;
+                    const delay = Math.min(15000, 500 * Math.pow(2, Math.min(reconnectTry, 5)));
+                    reconnectTry++;
+                    reconnectTimer = setTimeout(() => {
+                        reconnectTimer = null;
+                        if (gen !== peerGen || p.destroyed || S.tearing) { reconnecting = false; return; }
+                        try {
+                            if (p.disconnected) p.reconnect();
+                            else reconnecting = false;
+                        } catch (er) {
+                            reconnecting = false;
+                        }
+                    }, delay);
+                };
                 p.on('open', id => {
                     if (gen !== peerGen) { try { p.destroy(); } catch (e) { } return; }
-                    opened = true; S.id = id; S.hostId = id; S.sessionHostId = id; S.firstRole = undefined;
-                    S.name = attempt > 1 ? S.baseName + ' ' + attempt : S.baseName;
-                    ui.setId(id); ui.status('online as ' + S.name + (attempt > 1 ? ' (name was taken)' : '') + (srv && S.serverMs && S.serverMs[srv.n] > 0 ? ' · ' + srv.n + ' ' + S.serverMs[srv.n] + ' ms' : ''));
-                    refreshRole(); connectLobby(); openAlts(srv);
+                    const firstOpen = !opened;
+                    opened = true;
+                    reconnecting = false;
+                    reconnectTry = 0;
+                    if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+                    if (firstOpen) {
+                        S.id = id; S.hostId = id; S.sessionHostId = id; S.firstRole = undefined;
+                        S.name = attempt > 1 ? S.baseName + ' ' + attempt : S.baseName;
+                        ui.setId(id);
+                        refreshRole(); connectLobby(); openAlts(srv);
+                    } else if (S.id && !S.tearing) {
+                        if (hubConn && !hubConn.open) { try { hubConn.close(); } catch (e) { } hubConn = null; }
+                        scheduleLobby(250);
+                    }
+                    ui.status('online as ' + S.name + (attempt > 1 ? ' (name was taken)' : '') + (srv && S.serverMs && S.serverMs[srv.n] > 0 ? ' · ' + srv.n + ' ' + S.serverMs[srv.n] + ' ms' : ''));
                 });
                 p.on('connection', handleIncoming);
                 p.on('error', e => {
@@ -343,31 +370,27 @@
                         return;
                     }
                     if (type === 'peer-unavailable') { onUnavailable(e, p); return; }
-                    if (!opened && ['network', 'server-error', 'socket-error', 'socket-closed', 'disconnected'].includes(type)) {   // the free signalling server is slow or busy: retry quietly instead of showing a raw error
-                        try { p.destroy(); } catch (er) { }
-                        netRetry++;
-                        ui.status('connecting to the PeerJS server (try ' + netRetry + ')...');
-                        setTimeout(tryOpen, Math.min(1000 * netRetry, 5000));
+                    if (['network', 'server-error', 'socket-error', 'socket-closed', 'disconnected'].includes(type)) {   // the free signalling server is slow or busy: retry quietly instead of showing a raw error
+                        if (!opened) {
+                            try { p.destroy(); } catch (er) { }
+                            netRetry++;
+                            ui.status('connecting to the PeerJS server (try ' + netRetry + ')...');
+                            setTimeout(tryOpen, Math.min(1000 * netRetry, 5000));
+                            return;
+                        }
+                        reconnecting = false;
+                        ui.status('reconnecting to server...');
+                        schedulePeerReconnect();
                         return;
                     }
                     ui.status('connection problem (' + (type || e) + ')');
                 });
-                let reconnecting = false;
                 p.on('disconnected', () => {
-                    if (gen !== peerGen || p.destroyed || reconnecting) return;
-                    reconnecting = true;
+                    if (gen !== peerGen || p.destroyed || S.tearing) return;
                     // The data channels may survive, but the signaling socket is needed for new joins.
                     try { if (hubConn) hubConn.close(); } catch (e) { }
                     if (hubConn) hubConn = null;
-                    try { p.reconnect(); } catch (e) { reconnecting = false; }
-                });
-                p.on('open', () => {
-                    if (gen !== peerGen) return;
-                    reconnecting = false;
-                    if (S.id && !S.tearing) {
-                        if (hubConn && !hubConn.open) { try { hubConn.close(); } catch (e) { } hubConn = null; }
-                        scheduleLobby(250);
-                    }
+                    schedulePeerReconnect();
                 });
             };
             ui.status('finding the fastest server...');
