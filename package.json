@@ -1,0 +1,17 @@
+{
+  "name": "n-gon",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser-based side-scrolling video game with the matter.js physics engine.",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check js/destructible-terrain.js && node --check js/mp-core.js && node --check js/mp-maps.js && node --check js/multiplayer.js && node --check js/mp-modes.js && node --check js/mod-balance.js && node --check js/immersion-mods.js && node --check js/mods.js && node --check js/player.js && node --check js/tech.js && node --check js/bullet.js && node --check js/mob.js && node --check js/spawn.js && node --check js/simulation.js && node --check js/engine.js && node --check js/index.js && node --check js/level.js && node --check js/modmenu.js && node --check js/ui-overhaul.js && node --check js/ui-menu.js && node --check js/mobile-controls.js",
+    "lint": "node --check server.js && node --check js/destructible-terrain.js && node --check js/mp-core.js && node --check js/mp-maps.js && node --check js/multiplayer.js && node --check js/mp-modes.js && node --check js/mod-balance.js && node --check js/immersion-mods.js && node --check js/mods.js && node --check js/player.js && node --check js/tech.js && node --check js/bullet.js && node --check js/mob.js && node --check js/spawn.js && node --check js/simulation.js && node --check js/engine.js && node --check js/index.js && node --check js/level.js && node --check js/modmenu.js && node --check js/ui-overhaul.js && node --check js/ui-menu.js && node --check js/mobile-controls.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ws": "^8.23.2"
+  }
+}
