@@ -25,6 +25,7 @@
     hakari: "Hakari",
     magnus: "Magnus Carlsen",
     jayden: "Jayden Angulo",
+    goku: "Goku",
   };
 
   function defaultLayout() {
@@ -233,8 +234,14 @@
   const dom = {};
 
   function isMobileHud() {
-    if (root.ngonMobile && typeof root.ngonMobile.isEnabled === "function" && root.ngonMobile.isEnabled()) return true;
-    if (typeof window !== "undefined" && (window.innerWidth <= 920 || window.innerHeight <= 540)) return true;
+    if (root.ngonMobile && typeof root.ngonMobile.isEnabled === "function") {
+      return !!root.ngonMobile.isEnabled();
+    }
+    try {
+      if (typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches) {
+        return true;
+      }
+    } catch (e) {}
     return false;
   }
 

@@ -941,4 +941,33 @@ test('Roblox-style dynamic joystick scales anchor with stickRadius, lets knob go
   assert.equal(mobile.isPointInDynamicStickZone(580, 250, 110, 280, 844, 390, 28, 1.0), false);
 });
 
+test('desktop HUD stays full-size in original positions across small windows while only mobile enables ngon-mobile-hud', () => {
+  // Desktop laptop with mouse + touchscreen (pointer: fine & hover: hover, maxTouchPoints > 0) stays desktop until real touch
+  assert.equal(mobile.detectTouchDevice({
+    navigator: { maxTouchPoints: 10 },
+    ontouchstart: null,
+    matchMedia: (q) => ({ matches: q === '(pointer: fine)' || q === '(hover: hover)' || q === '(any-pointer: coarse)' }),
+  }), false);
+
+  // Mobile phone/tablet (pointer: coarse) is detected as mobile
+  assert.equal(mobile.detectTouchDevice({
+    navigator: { maxTouchPoints: 5 },
+    matchMedia: (q) => ({ matches: q === '(pointer: coarse)' }),
+  }), true);
+
+  const overhaulSrc = fs.readFileSync(path.join(repoRoot, 'js/ui-overhaul.js'), 'utf8');
+  const cssSrc = fs.readFileSync(path.join(repoRoot, 'style.css'), 'utf8');
+  const mobileSrc = fs.readFileSync(path.join(repoRoot, 'js/mobile-controls.js'), 'utf8');
+
+  // isMobileHud must NOT trigger purely from window.innerWidth/innerHeight thresholds on desktop/iframes
+  assert.doesNotMatch(overhaulSrc, /window\.innerWidth\s*<=\s*920\s*\|\|\s*window\.innerHeight\s*<=\s*540/);
+  assert.match(overhaulSrc, /root\.ngonMobile\.isEnabled\(\)/);
+  assert.match(mobileSrc, /classList\.toggle\("ngon-mobile-hud",\s*isEnabled\(\)\)/);
+
+  // Vanilla HUD shrinking (#health scale 0.72, #guns compact, #text-log top-right) must be scoped to body.ngon-mobile-hud
+  assert.match(cssSrc, /body\.ngon-mobile-hud\s+#health,[\s\S]*?transform:\s*scale\(0\.72\)/);
+  assert.match(cssSrc, /body\.ngon-mobile-hud\s+#text-log\s*\{/);
+});
+
+
 

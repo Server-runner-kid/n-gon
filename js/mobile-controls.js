@@ -144,6 +144,7 @@
     try {
       if (typeof win.matchMedia === "function") {
         if (win.matchMedia("(pointer: coarse)").matches) return true;
+        if (win.matchMedia("(pointer: fine)").matches && win.matchMedia("(hover: hover)").matches) return false;
         if (win.matchMedia("(any-pointer: coarse)").matches) return true;
       }
     } catch (e) {}
@@ -1338,6 +1339,9 @@ body.ngon-hud-editing .SVG-button-splash {
   }
 
   function syncVisibility() {
+    if (typeof document !== "undefined" && document.body) {
+      document.body.classList.toggle("ngon-mobile-hud", isEnabled());
+    }
     if (!rootEl) return;
     const vis = isVisibleNow();
     if (!vis && !editorOpen) {

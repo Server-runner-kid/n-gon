@@ -358,6 +358,82 @@ const JAYDEN_CONFIG = {
     },
 };
 
+const GOKU_CONFIG = {
+    martialArtist: {
+        spawnMult: 1.2, // +20% difficulty spawns
+        enemyDamageMult: 1.2, // +20% difficulty enemy damage
+        maxEnergyMult: 1.5, // 1.5x max & starting energy (150 vs 100)
+        energyRegenMult: 1.45, // +45% faster ki regeneration
+        maxEnergyTechFreqMult: 3, // max-energy techs appear more often for Goku
+    },
+    kiAscension: {
+        decayPerFrameWhenEmpty: 0.0075,
+        stepDownCooldownFrames: 18,
+        uiDodgeCdFrames: 16,
+        uiDodgeInvulnFrames: 24,
+        tiers: [
+            { id: "base", name: "Base", short: "BASE", minMeter: 0, reqMaxEnergy: 0, stageEnergyCost: 0, stageFrames: 0, dmgMult: 1.0, speedMult: 1.0, fireRateMult: 1.0, energyCostMult: 1.0, upkeepPerFrame: 0, dodgeChance: 0, hairColor: "#0f172a", auraColor: "rgba(248, 250, 252, 0.32)", accent: "#f8fafc", eyeColor: "#0f172a" },
+            { id: "ssj1", name: "Super Saiyan 1", short: "SSJ1", minMeter: 0.2, reqMaxEnergy: 1.0, stageEnergyCost: 1.05, stageFrames: 75, dmgMult: 1.15, speedMult: 1.08, fireRateMult: 1.06, energyCostMult: 1.0, upkeepPerFrame: 0.00042, dodgeChance: 0, hairColor: "#facc15", auraColor: "rgba(250, 204, 21, 0.65)", accent: "#facc15", eyeColor: "#22d3ee" },
+            { id: "ssj2", name: "Super Saiyan 2", short: "SSJ2", minMeter: 0.4, reqMaxEnergy: 1.85, stageEnergyCost: 1.4, stageFrames: 110, dmgMult: 1.28, speedMult: 1.14, fireRateMult: 1.12, energyCostMult: 1.0, upkeepPerFrame: 0.0009, dodgeChance: 0, hairColor: "#fde047", auraColor: "rgba(253, 224, 71, 0.80)", accent: "#38bdf8", eyeColor: "#22d3ee" },
+            { id: "ssj3", name: "Super Saiyan 3", short: "SSJ3", minMeter: 0.6, reqMaxEnergy: 2.6, stageEnergyCost: 1.85, stageFrames: 145, dmgMult: 1.42, speedMult: 1.18, fireRateMult: 1.2, energyCostMult: 1.04, upkeepPerFrame: 0.0016, dodgeChance: 0, hairColor: "#fbbf24", auraColor: "rgba(251, 191, 36, 0.86)", accent: "#f59e0b", eyeColor: "#14b8a6" },
+            { id: "ssjb", name: "Super Saiyan Blue", short: "SSJ BLUE", minMeter: 0.8, reqMaxEnergy: 3.5, stageEnergyCost: 2.4, stageFrames: 185, dmgMult: 1.56, speedMult: 1.22, fireRateMult: 1.22, energyCostMult: 0.86, upkeepPerFrame: 0.00205, dodgeChance: 0, hairColor: "#38bdf8", auraColor: "rgba(56, 189, 248, 0.85)", accent: "#0ea5e9", eyeColor: "#38bdf8" },
+            { id: "ui", name: "Ultra Instinct", short: "MUI", minMeter: 1.0, reqMaxEnergy: 4.5, stageEnergyCost: 3.2, stageFrames: 250, dmgMult: 1.76, speedMult: 1.3, fireRateMult: 1.3, energyCostMult: 0.82, upkeepPerFrame: 0.0029, dodgeChance: 0.45, hairColor: "#e2e8f0", auraColor: "rgba(226, 232, 240, 0.92)", accent: "#c4b5fd", eyeColor: "#f8fafc" },
+        ],
+    },
+    kiBlast: {
+        damage: 5.4,
+        speed: 27,
+        cooldownFrames: 11,
+        energyCost: 0.025,
+        volleyCount: 5,
+        volleyCooldownFrames: 62,
+        volleyEnergyCost: 0.14,
+    },
+    kamehameha: {
+        maxChargeFrames: 84,
+        energyPerFrame: 0.0032,
+        releaseEnergyCost: 0.14,
+        cooldownFrames: 96,
+        beamRange: 1480,
+        baseWidth: 26,
+        maxWidth: 68,
+        baseDamage: 16,
+        maxDamage: 56,
+        warpCooldownFrames: 140,
+        warpEnergyCost: 0.26,
+        warpBeamDamage: 36,
+    },
+    instantTransmission: {
+        cooldownFrames: 64,
+        energyCost: 0.15,
+        maxRange: 740,
+        arrivalShockRadius: 160,
+        arrivalDamage: 12.5,
+        empoweredWindowFrames: 135,
+        empoweredDmgMult: 1.35,
+        decoyCooldownFrames: 115,
+        decoyEnergyCost: 0.18,
+        decoyRadius: 215,
+        decoyDamage: 22,
+        decoyFuseFrames: 54,
+    },
+    spiritBomb: {
+        maxChargeFrames: 140,
+        energyPerFrame: 0.0042,
+        minEnergyCost: 0.22,
+        cooldownFrames: 240,
+        baseRadius: 195,
+        maxRadius: 430,
+        baseDamage: 48,
+        maxDamage: 148,
+        bossMaxHpPct: 0.34,
+        hurlCooldownFrames: 165,
+        hurlEnergyCost: 0.26,
+        hurlDamage: 44,
+        hurlRadius: 235,
+    },
+};
+
 // player Object Prototype *********************************************
 const m = {
     spawn() {
@@ -1787,6 +1863,8 @@ const m = {
                 ctx.arc(16, -0.5, 2.0, 0, 2 * Math.PI);
                 ctx.fillStyle = "#fef2f2";
                 ctx.fill();
+            } else if (cs && typeof cs.drawGokuHeadDetails === "function" && cs.isGokuVisualActive && cs.isGokuVisualActive()) {
+                cs.drawGokuHeadDetails();
             }
             ctx.restore();
             if (cs && typeof cs.drawActionArmsAndProps === "function") {
@@ -4080,6 +4158,7 @@ const m = {
     setMaxEnergy(isMessage = true) {
         m.maxEnergy = (tech.isMaxEnergyTech ? 0.5 : 1) + (tech.bonusEnergy || 0) + (tech.healMaxEnergyBonus || 0) + (tech.harmonicEnergy || 0) + 3 * tech.isGroundState + 1.5 * (m.fieldMode === 1) + (m.fieldMode === 0) * 0.01 * m.coupling + (m.fieldMode === 1) * 0.05 * m.coupling + (m.fieldMode === 12) * 0.03 * m.coupling + tech.isStandingWaveExpand
         m.maxEnergy *= m.fieldUpgrades[1].energyHealthRatio / tech.inverseFireRate
+        if (m.classSystem && typeof m.classSystem.getMaxEnergyMult === "function") m.maxEnergy *= m.classSystem.getMaxEnergyMult();
         if (level.isReducedEnergy) m.maxEnergy *= (simulation.difficultyOptions.isStrongerConstraints) ? 0.3 : 0.55
         if (isMessage) simulation.inGameConsole(`<span class='color-var'>m</span>.<span class='energy' data-help='energy'>maxEnergy</span> <span class='color-symbol'>=</span> ${(m.maxEnergy.toFixed(2))}`)
     },
@@ -4424,6 +4503,8 @@ const m = {
             m.fieldRegen = 0.0012 //Transform
         } else if (m.fieldMode === 24) {
             m.fieldRegen = 0.0013 //Chess Obsession
+        } else if (m.fieldMode === 25) {
+            m.fieldRegen = 0.0014 //Ki Ascension
         } else {
             m.fieldRegen = 0.001 //6 energy per second
         }
@@ -9096,7 +9177,7 @@ const m = {
             name: "tachyonic field", //12
             modId: "tachyon",
             isNativeModField: true,
-            isEnabled() { return (typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isFieldEnabled("tachyon"); },
+            isEnabled() { return !window.ngonMods || window.ngonMods.isFieldEnabled("tachyon"); },
             fieldMeterColor: "#00afff",
             dashCycle: -99,
             ghosts: [],
@@ -9202,7 +9283,7 @@ const m = {
             name: "singularity field", //13
             modId: "singularity",
             isNativeModField: true,
-            isEnabled() { return (typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isFieldEnabled("singularity"); },
+            isEnabled() { return !window.ngonMods || window.ngonMods.isFieldEnabled("singularity"); },
             fieldMeterColor: "#7a2ee0",
             well: null,
             aimPos: null,
@@ -9403,7 +9484,7 @@ const m = {
             name: "phase-shift field", //14
             modId: "phase_field",
             isNativeModField: true,
-            isEnabled() { return (typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isFieldEnabled("phase_field"); },
+            isEnabled() { return !window.ngonMods || window.ngonMods.isFieldEnabled("phase_field"); },
             fieldMeterColor: "#38bdf8",
             phased: false,
             savedMask: null,
@@ -9555,7 +9636,7 @@ const m = {
             name: "polarity field", //15
             modId: "polarity_field",
             isNativeModField: true,
-            isEnabled() { return (typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isFieldEnabled("polarity_field"); },
+            isEnabled() { return !window.ngonMods || window.ngonMods.isFieldEnabled("polarity_field"); },
             fieldMeterColor: "#f59e0b",
             isActive: false,
             orbitals: [],
@@ -9732,7 +9813,7 @@ const m = {
             name: "entropy field", //16
             modId: "entropy_field",
             isNativeModField: true,
-            isEnabled() { return (typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isFieldEnabled("entropy_field"); },
+            isEnabled() { return !window.ngonMods || window.ngonMods.isFieldEnabled("entropy_field"); },
             fieldMeterColor: "#ef4444",
             isActive: false,
             hitCd: null,
@@ -9864,7 +9945,7 @@ const m = {
             name: "resonance field", //17
             modId: "resonance_field",
             isNativeModField: true,
-            isEnabled() { return (typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isFieldEnabled("resonance_field"); },
+            isEnabled() { return !window.ngonMods || window.ngonMods.isFieldEnabled("resonance_field"); },
             fieldMeterColor: "#eab308",
             isActive: false,
             lastFireCD: 0,
@@ -9974,7 +10055,7 @@ const m = {
             name: "stasis field", //18
             modId: "stasis_field",
             isNativeModField: true,
-            isEnabled() { return (typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isFieldEnabled("stasis_field"); },
+            isEnabled() { return !window.ngonMods || window.ngonMods.isFieldEnabled("stasis_field"); },
             fieldMeterColor: "#14b8a6",
             dome: null,
             wasPressed: false,
@@ -10153,8 +10234,9 @@ const m = {
             name: "infinity", //19
             isNativeModField: true,
             isEnabled() {
+                if (!m.classSystem || (m.classSystem.isClassModEnabled && !m.classSystem.isClassModEnabled("gojo"))) return false;
                 const exp = !!(typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun));
-                return exp || !!(m.classSystem && m.classSystem.isGojoActive && m.classSystem.isGojoActive());
+                return exp || !!(m.classSystem.isGojoActive && m.classSystem.isGojoActive());
             },
             fieldMeterColor: "#7dd3fc",
             isActive: false,
@@ -10216,8 +10298,9 @@ const m = {
             name: "casual dodge", //20
             isNativeModField: true,
             isEnabled() {
+                if (!m.classSystem || (m.classSystem.isClassModEnabled && !m.classSystem.isClassModEnabled("saitama"))) return false;
                 const exp = !!(typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun));
-                return exp || !!(m.classSystem && m.classSystem.getActiveClassId && m.classSystem.getActiveClassId() === "saitama");
+                return exp || !!(m.classSystem.getActiveClassId && m.classSystem.getActiveClassId() === "saitama");
             },
             fieldMeterColor: "#facc15",
             isActive: false,
@@ -10263,8 +10346,9 @@ const m = {
             name: "shutter gate", //21
             isNativeModField: true,
             isEnabled() {
+                if (!m.classSystem || (m.classSystem.isClassModEnabled && !m.classSystem.isClassModEnabled("hakari"))) return false;
                 const exp = !!(typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun));
-                return exp || !!(m.classSystem && m.classSystem.getActiveClassId && m.classSystem.getActiveClassId() === "hakari");
+                return exp || !!(m.classSystem.getActiveClassId && m.classSystem.getActiveClassId() === "hakari");
             },
             fieldMeterColor: "#10b981",
             isActive: false,
@@ -10310,8 +10394,9 @@ const m = {
             name: "positional play", //22
             isNativeModField: true,
             isEnabled() {
+                if (!m.classSystem || (m.classSystem.isClassModEnabled && !m.classSystem.isClassModEnabled("magnus"))) return false;
                 const exp = !!(typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun));
-                return exp || !!(m.classSystem && m.classSystem.getActiveClassId && m.classSystem.getActiveClassId() === "magnus");
+                return exp || !!(m.classSystem.getActiveClassId && m.classSystem.getActiveClassId() === "magnus");
             },
             fieldMeterColor: "#e2e8f0",
             isActive: false,
@@ -10355,8 +10440,9 @@ const m = {
             name: "transform", //23
             isNativeModField: true,
             isEnabled() {
+                if (!m.classSystem || (m.classSystem.isClassModEnabled && !m.classSystem.isClassModEnabled("tank"))) return false;
                 const exp = !!(typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun));
-                return exp || !!(m.classSystem && m.classSystem.getActiveClassId && m.classSystem.getActiveClassId() === "tank");
+                return exp || !!(m.classSystem.getActiveClassId && m.classSystem.getActiveClassId() === "tank");
             },
             fieldMeterColor: "#64748b",
             isActive: false,
@@ -10400,8 +10486,9 @@ const m = {
             name: "laser eyes", //24
             isNativeModField: true,
             isEnabled() {
+                if (!m.classSystem || (m.classSystem.isClassModEnabled && !m.classSystem.isClassModEnabled("jayden"))) return false;
                 const exp = !!(typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun));
-                return exp || !!(m.classSystem && m.classSystem.getActiveClassId && m.classSystem.getActiveClassId() === "jayden");
+                return exp || !!(m.classSystem.getActiveClassId && m.classSystem.getActiveClassId() === "jayden");
             },
             fieldMeterColor: "#ef4444",
             isActive: false,
@@ -10437,6 +10524,52 @@ const m = {
                         m.holdingTarget = null;
                     }
                     field.isActive = !!(cs && typeof cs.stepLaserEyesField === "function" && cs.stepLaserEyesField(fieldDown, canField && !m.isHolding));
+                    m.drawRegenEnergy();
+                };
+            },
+        },
+        {
+            name: "ki ascension", //25
+            isNativeModField: true,
+            isEnabled() {
+                if (!m.classSystem || (m.classSystem.isClassModEnabled && !m.classSystem.isClassModEnabled("goku"))) return false;
+                const exp = !!(typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun));
+                return exp || !!(m.classSystem.getActiveClassId && m.classSystem.getActiveClassId() === "goku");
+            },
+            fieldMeterColor: "#f97316",
+            isActive: false,
+            descriptionFunction() {
+                return `hold <strong>space</strong> to pour <strong class='energy' data-help='energy'>energy</strong> into the <strong>Ki Ascension</strong> meter<br>requires higher max energy per form: <strong>SSJ1</strong> (105 EN) → <strong>SSJ2</strong> (185 Max / 140 EN) → <strong>SSJ3</strong> (260 Max / 185 EN) → <strong>SSJB</strong> (350 Max / 240 EN) → <strong>MUI</strong> (450 Max / 320 EN)<br><em>press crouch + space to power down and conserve energy</em>`
+            },
+            onExit() {
+                this.isActive = false;
+                if (m.classSystem && typeof m.classSystem.onFieldExit === "function") m.classSystem.onFieldExit(25);
+            },
+            effect() {
+                m.fieldMeterColor = "#f97316";
+                m.fieldRange = 160 * (tech.fieldRange || 1);
+                this.isActive = false;
+                const field = this;
+                m.hold = () => {
+                    const cs = m.classSystem;
+                    const fieldDown = !!input.field;
+                    const canField = m.fieldCDcycle < m.cycle;
+                    if (m.isHolding) {
+                        m.drawHold(m.holdingTarget);
+                        m.holding();
+                        m.throwBlock();
+                    } else if (fieldDown && canField) {
+                        m.grabPowerUp();
+                        m.lookForBlock();
+                    } else if (input.pickup && canField) {
+                        m.pickupPowerUp();
+                        m.lookForBlock();
+                    } else if (m.holdingTarget && canField) {
+                        m.pickUp();
+                    } else {
+                        m.holdingTarget = null;
+                    }
+                    field.isActive = !!(cs && typeof cs.stepKiAscensionField === "function" && cs.stepKiAscensionField(fieldDown, canField && !m.isHolding));
                     m.drawRegenEnergy();
                 };
             },
@@ -11033,6 +11166,21 @@ const m = {
                     { label: "Passive", text: "+75% Diff · Distractions · Sweeping Laser Eyes" },
                     { label: "Kit", text: "Pawns, Sindarov vs. Gukesh, Stalemate, Free Will, I Hate Chess (2m)" }
                 ]
+            },
+            {
+                id: "goku",
+                name: "Goku",
+                role: "Saiyan",
+                color: "#f97316",
+                maxHealthMult: 1.0,
+                damageMult: 1.0,
+                difficultySpawnMult: GOKU_CONFIG.martialArtist.spawnMult,
+                difficultyDamageMult: GOKU_CONFIG.martialArtist.enemyDamageMult,
+                summary: "Balanced Martial Artist (1.5x Starting/Max Energy, +45% Ki Regen, More Max-Energy Upgrades, +20% Diff), Ki Ascension (SSJ1 -> SSJ2 -> SSJ3 -> SSJ Blue -> Ultra Instinct); Ki Blast -> Kamehameha -> Instant Transmission -> Spirit Bomb",
+                lines: [
+                    { label: "Passive", text: "1.5x Max Energy (SSJ1 Ready) · +45% Ki Regen · +20% Diff" },
+                    { label: "Kit", text: "Ki Ascension Field · Ki Blast, Kamehameha, Instant Trans., Spirit Bomb" }
+                ]
             }
         ];
         const CLASS_BY_ID = Object.fromEntries(CLASS_DEFS.map((c) => [c.id, c]));
@@ -11042,6 +11190,7 @@ const m = {
         const MAGNUS_WEAPON_NAMES = ["knight's gambit", "bishop's diagonal", "rook's castle", "checkmate", "baby magnus gambit"];
         const TANK_WEAPON_NAMES = ["cannon", "treads", "barrage", "siege mode"];
         const JAYDEN_WEAPON_NAMES = ["stop distracting me!", "you should watch the sindarov vs gukesh game!", "stalemate", "free will is a illusion", "i hate chess"];
+        const GOKU_WEAPON_NAMES = ["ki blast", "kamehameha", "instant transmission", "spirit bomb"];
         const ALL_CLASS_WEAPON_NAMES = [
             ...GOJO_WEAPON_NAMES,
             ...SAITAMA_WEAPON_NAMES,
@@ -11049,6 +11198,7 @@ const m = {
             ...MAGNUS_WEAPON_NAMES,
             ...TANK_WEAPON_NAMES,
             ...JAYDEN_WEAPON_NAMES,
+            ...GOKU_WEAPON_NAMES,
         ];
         const GOJO_WEAPON_SET = new Set(GOJO_WEAPON_NAMES);
         const ALL_CLASS_WEAPON_SET = new Set(ALL_CLASS_WEAPON_NAMES);
@@ -11059,6 +11209,7 @@ const m = {
             magnus: 22,
             tank: 23,
             jayden: 24,
+            goku: 25,
         };
         const CLASS_WEAPON_CONFIG = {
             gojo: { mode: "exclusive", start: [], orbs: GOJO_WEAPON_NAMES },
@@ -11067,6 +11218,7 @@ const m = {
             magnus: { mode: "exclusive", start: [], orbs: MAGNUS_WEAPON_NAMES },
             tank: { mode: "tank_dynamic", start: [], orbs: TANK_WEAPON_NAMES },
             jayden: { mode: "abilities_first", start: [], orbs: JAYDEN_WEAPON_NAMES },
+            goku: { mode: "exclusive", start: [], orbs: GOKU_WEAPON_NAMES },
         };
         const SWARM_BOT_LOADOUT = {
             nailBotCount: 2,
@@ -11289,6 +11441,39 @@ const m = {
             hatePoseT: 0,
             hateBackdropPos: null,
         });
+        const makeDefaultGokuState = () => ({
+            unlocks: {
+                "ki blast": false,
+                "kamehameha": false,
+                "instant transmission": false,
+                "spirit bomb": false,
+            },
+            meter: 0,
+            tier: 0,
+            channeling: false,
+            stepDownCd: 0,
+            gateWarnCd: 0,
+            uiDodgeCd: 0,
+            afterimages: [],
+            blastCd: 0,
+            volleyCd: 0,
+            blastHandSign: 1,
+            kameCd: 0,
+            kameWarpCd: 0,
+            kameCharging: false,
+            kameCharge: 0,
+            kameBeamT: 0,
+            itCd: 0,
+            itDecoyCd: 0,
+            empoweredT: 0,
+            spiritCd: 0,
+            spiritHurlCd: 0,
+            spiritCharging: false,
+            spiritCharge: 0,
+            spiritInvestedEnergy: 0,
+            spiritOrbPos: null,
+            auraShockT: 0,
+        });
         const rt = {
             activeClassId: null,
             classDmgMult: 1,
@@ -11307,6 +11492,7 @@ const m = {
             magnus: makeDefaultMagnusState(),
             tank: makeDefaultTankState(),
             jayden: makeDefaultJaydenState(),
+            goku: makeDefaultGokuState(),
             ultimateCallout: {
                 text: "",
                 sub: "",
@@ -11353,6 +11539,10 @@ const m = {
                 return window.ngonMods.isClassEnabled(id);
             }
             return true;
+        };
+        const isClassModEnabled = (id) => {
+            if (typeof window === "undefined" || !window.ngonMods) return true;
+            return isClassesEnabled() && isClassAllowed(id);
         };
         const getEnabledClasses = () => CLASS_DEFS.filter((c) => isClassAllowed(c.id));
         const getPresetClass = () => {
@@ -11422,7 +11612,22 @@ const m = {
         const isMagnusActive = () => !!(getActiveClsObj() && rt.activeClassId === "magnus");
         const isTankActive = () => !!(getActiveClsObj() && rt.activeClassId === "tank");
         const isJaydenActive = () => !!(getActiveClsObj() && rt.activeClassId === "jayden");
+        const isGokuActive = () => !!(getActiveClsObj() && rt.activeClassId === "goku");
         const isTankTransformed = () => !!(rt.tank.transformT >= 0.5);
+        const getGokuTierObj = (tierIdx = null) => {
+            const tiers = GOKU_CONFIG.kiAscension.tiers;
+            const idx = Math.max(0, Math.min(tiers.length - 1, tierIdx == null ? (rt.goku ? rt.goku.tier : 0) : tierIdx));
+            return tiers[idx] || tiers[0];
+        };
+        const resolveGokuTierFromMeter = (meterVal) => {
+            const tiers = GOKU_CONFIG.kiAscension.tiers;
+            const mv = Math.max(0, Math.min(1, Number(meterVal) || 0));
+            let res = 0;
+            for (let i = 0; i < tiers.length; i++) {
+                if (mv + 1e-6 >= tiers[i].minMeter) res = i;
+            }
+            return res;
+        };
         const getClassDifficultyForId = (id) => {
             if (id === "gojo") return { spawn: GOJO_CONFIG.shiftedBalance.spawnMult, damage: GOJO_CONFIG.shiftedBalance.enemyDamageMult };
             if (id === "saitama") return { spawn: SAITAMA_CONFIG.tooStrong.spawnMult, damage: SAITAMA_CONFIG.tooStrong.enemyDamageMult };
@@ -11430,6 +11635,7 @@ const m = {
             if (id === "magnus") return { spawn: MAGNUS_CONFIG.difficulty.spawnMult, damage: MAGNUS_CONFIG.difficulty.enemyDamageMult };
             if (id === "tank") return { spawn: TANK_CONFIG.difficulty.spawnMult, damage: TANK_CONFIG.difficulty.enemyDamageMult };
             if (id === "jayden") return { spawn: JAYDEN_CONFIG.imNotPlayingChess.spawnMult, damage: JAYDEN_CONFIG.imNotPlayingChess.enemyDamageMult };
+            if (id === "goku") return { spawn: GOKU_CONFIG.martialArtist.spawnMult, damage: GOKU_CONFIG.martialArtist.enemyDamageMult };
             return { spawn: 1, damage: 1 };
         };
         const getCombinedDifficultyScale = () => {
@@ -11518,6 +11724,10 @@ const m = {
                 if (key === "stalemate") return !!(sub.unlocks[key] && sub.unlocks["stop distracting me!"] && sub.unlocks["you should watch the sindarov vs gukesh game!"] && ownsClassField("jayden"));
                 if (key === "free will is a illusion") return !!(sub.unlocks[key] && isClassWeaponUnlockedFor("jayden", "stalemate"));
                 if (key === "i hate chess") return !!(sub.unlocks[key] && isClassWeaponUnlockedFor("jayden", "free will is a illusion"));
+            } else if (cid === "goku") {
+                if (key === "kamehameha") return !!(sub.unlocks[key] && sub.unlocks["ki blast"]);
+                if (key === "instant transmission") return !!(sub.unlocks[key] && isClassWeaponUnlockedFor("goku", "kamehameha"));
+                if (key === "spirit bomb") return !!(sub.unlocks[key] && isClassWeaponUnlockedFor("goku", "instant transmission") && (ownsClassField("goku") || isGokuActive()));
             }
             return !!sub.unlocks[key];
         };
@@ -11529,9 +11739,19 @@ const m = {
             }
             return isClassWeaponUnlockedFor("gojo", name);
         };
+        const getClassIdForWeapon = (key) => {
+            if (GOJO_WEAPON_SET.has(key)) return "gojo";
+            for (const [cid, cfg] of Object.entries(CLASS_WEAPON_CONFIG)) {
+                const allW = [...(cfg.start || []), ...(cfg.orbs || [])];
+                if (allW.includes(key)) return cid;
+            }
+            return null;
+        };
         const unlockClassExperimentWeapon = (name) => {
             if (!isExperimentMode() || typeof b === "undefined" || !Array.isArray(b.guns)) return false;
             const key = String(name || "").toLowerCase();
+            const ownerCid = getClassIdForWeapon(key);
+            if (ownerCid && !isClassModEnabled(ownerCid)) return false;
             if (GOJO_WEAPON_SET.has(key)) {
                 const g = rt.gojo;
                 if (key === "reversal red") g.unlocks.red = true;
@@ -11567,6 +11787,8 @@ const m = {
         const unlockGojoExperimentWeapon = (name) => unlockClassExperimentWeapon(name);
         const hasClassAbilityAccess = (name) => {
             const key = String(name || "").toLowerCase();
+            const ownerCid = getClassIdForWeapon(key);
+            if (ownerCid && !isClassModEnabled(ownerCid)) return false;
             const cid = getActiveClsObj() ? rt.activeClassId : null;
             if (cid && isClassWeaponUnlockedFor(cid, key)) return true;
             if (isExperimentMode() && typeof b !== "undefined" && Array.isArray(b.guns)) {
@@ -11575,6 +11797,7 @@ const m = {
             return false;
         };
         const hasGojoAbilityAccess = (name) => {
+            if (!isClassModEnabled("gojo")) return false;
             if (isGojoActive()) return isGojoWeaponUnlocked(name);
             if (isExperimentMode() && typeof b !== "undefined" && Array.isArray(b.guns)) {
                 const key = String(name || "").toLowerCase();
@@ -11609,6 +11832,9 @@ const m = {
                     if (wName === "stalemate" && (!ownsClassField("jayden") || !sub.unlocks["stop distracting me!"] || !sub.unlocks["you should watch the sindarov vs gukesh game!"])) return null;
                     if (wName === "free will is a illusion" && !isClassWeaponUnlockedFor("jayden", "stalemate")) return null;
                     if (wName === "i hate chess" && !isClassWeaponUnlockedFor("jayden", "free will is a illusion")) return null;
+                    if (wName === "kamehameha" && !sub.unlocks["ki blast"]) return null;
+                    if (wName === "instant transmission" && !isClassWeaponUnlockedFor("goku", "kamehameha")) return null;
+                    if (wName === "spirit bomb" && (!isClassWeaponUnlockedFor("goku", "instant transmission") || (!ownsClassField("goku") && !isGokuActive()))) return null;
                     return wName;
                 }
             }
@@ -11887,6 +12113,37 @@ const m = {
             if (resetUnlocks) {
                 jd.unlocks = makeDefaultJaydenState().unlocks;
             }
+
+            const gk = rt.goku;
+            gk.channeling = false;
+            gk.kameCharging = false;
+            gk.kameCharge = 0;
+            gk.kameBeamT = 0;
+            gk.spiritCharging = false;
+            gk.spiritCharge = 0;
+            gk.spiritInvestedEnergy = 0;
+            gk.spiritOrbPos = null;
+            gk.empoweredT = 0;
+            gk.auraShockT = 0;
+            gk.afterimages.length = 0;
+            if (resetCooldowns) {
+                gk.meter = 0;
+                gk.tier = 0;
+                gk.stepDownCd = 0;
+                gk.gateWarnCd = 0;
+                gk.uiDodgeCd = 0;
+                gk.blastCd = 0;
+                gk.volleyCd = 0;
+                gk.kameCd = 0;
+                gk.kameWarpCd = 0;
+                gk.itCd = 0;
+                gk.itDecoyCd = 0;
+                gk.spiritCd = 0;
+                gk.spiritHurlCd = 0;
+            }
+            if (resetUnlocks) {
+                gk.unlocks = makeDefaultGokuState().unlocks;
+            }
         };
         const triggerUltimateCallout = (text, opts = {}) => {
             const dur = Math.max(24, Math.min(180, Math.round(opts.durationFrames || 54)));
@@ -11916,6 +12173,10 @@ const m = {
             if (hasClassRuntime("jayden")) {
                 const jd = rt.jayden;
                 if (jd.hateWindupT > 0 || jd.hatePoseT > 0) return true;
+            }
+            if (hasClassRuntime("goku")) {
+                const gk = rt.goku;
+                if (gk.kameBeamT > 0) return true;
             }
             return false;
         };
@@ -13554,6 +13815,7 @@ const m = {
             if (k === "knight's gambit" || k === "bishop's diagonal" || k === "rook's castle" || k === "checkmate" || k === "baby magnus gambit") return `magnus_${k.replace(/[^a-z]+/g, "_")}`;
             if (k === "cannon" || k === "treads" || k === "barrage" || k === "siege mode") return `tank_${k.replace(/\s+/g, "_")}`;
             if (k === "stop distracting me!" || k === "you should watch the sindarov vs gukesh game!" || k === "stalemate" || k === "free will is a illusion" || k === "i hate chess" || k === "laser eyes") return `jayden_${k.replace(/[^a-z]+/g, "_")}`;
+            if (k === "ki blast" || k === "kamehameha" || k === "instant transmission" || k === "spirit bomb") return `goku_${k.replace(/\s+/g, "_")}`;
             if (/sword|lance|katana|scythe|spear|blade|axe|harpoon|claw|dagger|mace|hammer|sabre|saber|halberd/.test(k)) return "melee_slash";
             if (/missile|rocket|cannon|grenade|mortar|black hole|super balls|flak|drone|cluster|bomb/.test(k)) return "launcher_cannon";
             if (/shotgun|rifle|sniper|railgun|crossbow|plasma|laser|gauss|flechette|carbine|vulcan|needle|laser/.test(k)) return "heavy_rifle";
@@ -13594,6 +13856,11 @@ const m = {
             else if (style.startsWith("magnus_")) { timer = k === "baby magnus gambit" ? 42 : 22; accent = "#fde047"; }
             else if (style.startsWith("tank_")) { timer = 22; accent = "#f97316"; }
             else if (style.startsWith("jayden_")) { timer = 22; accent = k === "free will is a illusion" ? "#d946ef" : "#f97316"; }
+            else if (style.startsWith("goku_")) {
+                const tObj = getGokuTierObj();
+                timer = k === "kamehameha" ? 28 : (k === "spirit bomb" ? 26 : 16);
+                accent = tObj.accent || "#f97316";
+            }
             setActionPose(style, {
                 explicitStyle: true,
                 weaponName: k,
@@ -13607,6 +13874,16 @@ const m = {
             const ar = rt.actionRig;
             if (!ar || ar.t <= 0) {
                 // Check continuous channeled class states even between fire triggers
+                if (hasClassRuntime("goku") && (rt.goku.kameCharging || rt.goku.kameBeamT > 0)) {
+                    const aim = Number.isFinite(m.angle) ? m.angle : 0;
+                    const dir = Math.cos(aim) >= 0 ? 1 : -1;
+                    return { style: "goku_kamehameha", prog: rt.goku.kameCharging ? 0.35 : 0.75, aim, dir, torsoLean: dir * (rt.goku.kameCharging ? -0.14 : 0.2), shiftX: dir * (rt.goku.kameCharging ? -4 : 7), shiftY: 2, scaleX: 1.04, scaleY: 0.96, legStance: "brace", accent: "#38bdf8" };
+                }
+                if (hasClassRuntime("goku") && rt.goku.spiritCharging) {
+                    const aim = Number.isFinite(m.angle) ? m.angle : 0;
+                    const dir = Math.cos(aim) >= 0 ? 1 : -1;
+                    return { style: "goku_spirit_bomb", prog: 0.5, aim, dir, torsoLean: -dir * 0.06, shiftX: 0, shiftY: -8, scaleX: 1, scaleY: 1, legStance: "hover_tuck", accent: "#60a5fa" };
+                }
                 if (hasClassRuntime("jayden") && rt.jayden.laserActive) {
                     const aim = Number.isFinite(rt.jayden.laserAim) ? rt.jayden.laserAim : (typeof m !== "undefined" ? m.angle : 0);
                     const dir = Math.cos(aim) >= 0 ? 1 : -1;
@@ -13689,6 +13966,22 @@ const m = {
                 torsoLean = dir * 0.16;
                 shiftX = dir * 5;
                 legStance = "brace";
+            } else if (st === "goku_kamehameha") {
+                const charging = hasClassRuntime("goku") && rt.goku.kameCharging;
+                torsoLean = dir * (charging ? -0.14 : 0.22 * decay);
+                shiftX = dir * (charging ? -5 : 8 * decay);
+                shiftY = 2;
+                scaleX = 1.04;
+                scaleY = 0.96;
+                legStance = "brace";
+            } else if (st === "goku_spirit_bomb") {
+                torsoLean = -dir * 0.06;
+                shiftY = -7 * snap;
+                legStance = "hover_tuck";
+            } else if (st === "goku_instant_transmission") {
+                torsoLean = dir * 0.18 * decay;
+                shiftX = dir * 7 * decay;
+                legStance = "dash_tuck";
             } else {
                 const kick = decay;
                 torsoLean = -dir * 0.08 * kick;
@@ -13878,6 +14171,53 @@ const m = {
                 ctx.moveTo(hx + 5, hy + 2); ctx.lineTo(hx + 7, hy + 24);
                 ctx.stroke();
                 ctx.restore();
+            } else if (st === "goku_kamehameha") {
+                const tObj = getGokuTierObj();
+                const charging = hasClassRuntime("goku") && rt.goku.kameCharging;
+                if (charging) {
+                    const orbX = ox - dir * 13;
+                    const orbY = oy + 20;
+                    drawShoulderArm(sxBack, syBack, orbX - 4, orbY - 5, "open_palm", { sleeveColor: "#ea580c", rimColor: tObj.auraColor, flip: dir });
+                    drawShoulderArm(sxFront, syFront, orbX + 4, orbY + 5, "open_palm", { sleeveColor: "#ea580c", rimColor: tObj.auraColor, flip: dir });
+                    const r = 7 + (rt.goku.kameCharge || 0) * 11 + Math.sin(cyc * 0.7) * 1.5;
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(orbX, orbY, r * 1.6, 0, TAU);
+                    ctx.fillStyle = "rgba(56, 189, 248, 0.35)";
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(orbX, orbY, r, 0, TAU);
+                    ctx.fillStyle = "#e0f2fe";
+                    ctx.fill();
+                    ctx.restore();
+                } else {
+                    const hx = sxFront + ux * 28;
+                    const hy = syFront + uy * 28;
+                    drawShoulderArm(sxBack, syBack, hx - pxNorm * 5, hy - pyNorm * 5, "open_palm", { sleeveColor: "#ea580c", rimColor: tObj.auraColor, flip: dir });
+                    drawShoulderArm(sxFront, syFront, hx + pxNorm * 5, hy + pyNorm * 5, "open_palm", { sleeveColor: "#ea580c", rimColor: tObj.auraColor, flip: dir });
+                }
+            } else if (st === "goku_spirit_bomb") {
+                const tObj = getGokuTierObj();
+                drawShoulderArm(sxBack, syBack, sxBack - dir * 12, oy - 30, "open_palm", { sleeveColor: "#ea580c", rimColor: tObj.auraColor, flip: dir });
+                drawShoulderArm(sxFront, syFront, sxFront + dir * 12, oy - 32, "open_palm", { sleeveColor: "#ea580c", rimColor: tObj.auraColor, flip: dir });
+            } else if (st === "goku_instant_transmission") {
+                const tObj = getGokuTierObj();
+                drawShoulderArm(sxBack, syBack, sxBack - dir * 14, syBack + 8, "open_palm", { sleeveColor: "#ea580c", rimColor: tObj.auraColor, flip: dir });
+                drawShoulderArm(sxFront, syFront, ox + dir * 10, oy - 16, "open_palm", { sleeveColor: "#ea580c", rimColor: "#fde047", flip: dir });
+            } else if (st === "goku_ki_blast") {
+                const tObj = getGokuTierObj();
+                const sign = hasClassRuntime("goku") ? (rt.goku.blastHandSign || 1) : 1;
+                const sFront = sign > 0 ? { x: sxFront, y: syFront } : { x: sxBack, y: syBack };
+                const sOther = sign > 0 ? { x: sxBack, y: syBack } : { x: sxFront, y: syFront };
+                drawShoulderArm(sOther.x, sOther.y, sOther.x - dir * 10, sOther.y + 8, "fist", { sleeveColor: "#ea580c", rimColor: tObj.auraColor, flip: dir });
+                const hx = sFront.x + ux * (25 + 6 * snap);
+                const hy = sFront.y + uy * (25 + 6 * snap);
+                drawShoulderArm(sFront.x, sFront.y, hx, hy, "open_palm", { sleeveColor: "#ea580c", rimColor: tObj.auraColor, flip: dir });
+                ctx.beginPath();
+                ctx.arc(hx + ux * 6, hy + uy * 6, 5.5 + snap * 3, 0, TAU);
+                ctx.fillStyle = tObj.accent || "#facc15";
+                ctx.globalAlpha = 0.8;
+                ctx.fill();
             } else if (st === "caster_channel" || st.startsWith("hakari_") || st.startsWith("magnus_") || st.startsWith("jayden_")) {
                 const hx = sxFront + ux * 24;
                 const hy = syFront + uy * 24;
@@ -14252,7 +14592,79 @@ const m = {
             targetCtx.restore();
         };
 
-        // 5 New Class Field Steppers (modes 20..24)
+        // Goku spiky Saiyan hair crown & form-tinted eyes inside m.skin.defaultDraw (head radius 30)
+        const isGokuVisualActive = () => !!(hasClassRuntime("goku") || ownsClassField("goku"));
+        const drawGokuHeadDetails = () => {
+            if (typeof ctx === "undefined" || typeof m === "undefined") return;
+            const gk = rt.goku;
+            const tObj = getGokuTierObj(gk.tier);
+            const dir = Math.cos(Number.isFinite(m.angle) ? m.angle : 0) >= 0 ? 1 : -1;
+            const flare = gk.tier >= 1 ? Math.min(1.38, 1 + gk.tier * 0.08) : 0.92;
+            ctx.save();
+            ctx.scale(1, dir);
+
+            // Spiky Saiyan crown sweeping upward & back from brow without blocking the eye at (15, 0)
+            ctx.beginPath();
+            ctx.moveTo(14, -22);
+            ctx.lineTo(2, -39 * flare);
+            ctx.lineTo(-2, -29);
+            ctx.lineTo(-14, -46 * flare);
+            ctx.lineTo(-14, -31);
+            ctx.lineTo(-32 * flare, -38 * flare);
+            ctx.lineTo(-23, -21);
+            ctx.lineTo(-42 * flare, -18 * flare);
+            ctx.lineTo(-26, -6);
+            ctx.lineTo(-39 * flare, 4);
+            ctx.lineTo(-24, 11);
+            if (gk.tier === 3) {
+                // Iconic Super Saiyan 3 long golden mane spikes cascading backward
+                ctx.lineTo(-56, 16);
+                ctx.lineTo(-34, 21);
+                ctx.lineTo(-50, 29);
+                ctx.lineTo(-20, 24);
+            } else {
+                ctx.lineTo(-32 * flare, 18);
+                ctx.lineTo(-16, 20);
+            }
+            ctx.quadraticCurveTo(-8, -2, 14, -22);
+            ctx.closePath();
+            ctx.fillStyle = tObj.hairColor;
+            ctx.fill();
+            ctx.strokeStyle = gk.tier === 0 ? "#1e293b" : (gk.tier >= 5 ? "#cbd5e1" : "#0f172a");
+            ctx.lineWidth = 2.1;
+            ctx.lineJoin = "round";
+            ctx.stroke();
+
+            // Two front brow bangs framing the face
+            ctx.beginPath();
+            ctx.moveTo(10, -23);
+            ctx.lineTo(22, -13);
+            ctx.lineTo(13, -10);
+            ctx.lineTo(21, -4);
+            ctx.lineTo(9, -6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Radiant Saiyan / Ultra Instinct eye iris
+            if (gk.tier > 0) {
+                ctx.beginPath();
+                ctx.arc(15, 0, 7.6, 0, TAU);
+                ctx.fillStyle = tObj.auraColor;
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(15, 0, 4.3, 0, TAU);
+                ctx.fillStyle = tObj.eyeColor;
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(16, -0.5, 1.8, 0, TAU);
+                ctx.fillStyle = "#ffffff";
+                ctx.fill();
+            }
+            ctx.restore();
+        };
+
+        // Class Field Steppers (modes 20..25)
         const onFieldExit = (modeIdx) => {
             if (modeIdx === 20) {
                 rt.saitama.prevFieldInput = false;
@@ -14269,6 +14681,10 @@ const m = {
             } else if (modeIdx === 24) {
                 rt.jayden.laserPrevInput = false;
                 rt.jayden.laserActive = false;
+            } else if (modeIdx === 25) {
+                rt.goku.channeling = false;
+                rt.goku.meter = 0;
+                rt.goku.tier = 0;
             }
         };
         const stepCasualDodgeField = (canManualInput) => {
@@ -14549,6 +14965,88 @@ const m = {
             }
             return true;
         };
+        const stepKiAscensionField = (fieldDown, canField) => {
+            if (!hasClassRuntime("goku") && !ownsClassField("goku")) return false;
+            const gk = rt.goku;
+            const cfg = GOKU_CONFIG.kiAscension;
+            const crouchDown = typeof input !== "undefined" && !!input.down;
+            if (fieldDown && crouchDown && canField && gk.stepDownCd <= 0) {
+                if (gk.tier > 0 || gk.meter > 0) {
+                    gk.channeling = false;
+                    gk.meter = 0;
+                    gk.tier = 0;
+                    gk.stepDownCd = cfg.stepDownCooldownFrames;
+                    if (typeof m !== "undefined") {
+                        m.fieldMeterColor = getGokuTierObj(0).accent;
+                        if (m.pos) {
+                            flash(m.pos.x, m.pos.y, 64, "rgba(226, 232, 240, 0.45)", 8);
+                            floatingLabel({ x: m.pos.x, y: m.pos.y - 38 }, "POWER DOWN", "rgba(226, 232, 240,", 22);
+                        }
+                        if (typeof m.setMovement === "function") m.setMovement();
+                    }
+                    if (typeof b !== "undefined" && typeof b.setFireCD === "function") {
+                        try { b.setFireCD(); } catch (e) {}
+                    }
+                }
+                return false;
+            }
+            const unlimited = isUnlimitedEnergyActive();
+            if (fieldDown && !crouchDown && canField && typeof m !== "undefined") {
+                if (gk.meter < 1) {
+                    const nextIdx = Math.min(cfg.tiers.length - 1, gk.tier + 1);
+                    const curTierObj = cfg.tiers[gk.tier] || cfg.tiers[0];
+                    const nextTierObj = cfg.tiers[nextIdx] || curTierObj;
+                    const maxEn = Number(m.maxEnergy) || 1;
+                    if (!unlimited && maxEn + 1e-4 < (nextTierObj.reqMaxEnergy || 0)) {
+                        gk.channeling = false;
+                        gk.meter = Math.max(gk.meter, curTierObj.minMeter || 0);
+                        if (gk.gateWarnCd <= 0) {
+                            gk.gateWarnCd = 90;
+                            if (m.pos) {
+                                floatingLabel({ x: m.pos.x, y: m.pos.y - 40 }, `NEED ${Math.round((nextTierObj.reqMaxEnergy || 0) * 100)} MAX EN FOR ${nextTierObj.short}`, "rgba(248, 250, 252,", 20);
+                            }
+                        }
+                        return gk.tier > 0;
+                    }
+                    const stageSpan = Math.max(0.05, (nextTierObj.minMeter || 1) - (curTierObj.minMeter || 0));
+                    const stageFrames = Math.max(30, Number(nextTierObj.stageFrames) || 90);
+                    const gainPerFrame = stageSpan / stageFrames;
+                    const energyPerFrame = Math.max(0.002, (Number(nextTierObj.stageEnergyCost) || 1.0) / stageFrames);
+                    if (!unlimited && (Number(m.energy) || 0) < energyPerFrame) {
+                        gk.channeling = false;
+                        return gk.tier > 0;
+                    }
+                    gk.channeling = true;
+                    if (!unlimited) {
+                        const costMult = Math.max(0.5, (m.classSystem && typeof m.classSystem.getEnergyCostMult === "function" ? m.classSystem.getEnergyCostMult() : 1) || 1);
+                        m.spendEnergy(energyPerFrame / costMult);
+                    }
+                    const prevTier = gk.tier;
+                    gk.meter = Math.min(nextTierObj.minMeter || 1, gk.meter + gainPerFrame);
+                    const resolvedTier = resolveGokuTierFromMeter(gk.meter);
+                    if (resolvedTier !== prevTier) {
+                        gk.tier = resolvedTier;
+                        const tObj = getGokuTierObj(resolvedTier);
+                        gk.auraShockT = 20;
+                        m.fieldMeterColor = tObj.accent;
+                        if (m.pos) {
+                            flash(m.pos.x, m.pos.y, 120 + resolvedTier * 18, tObj.auraColor, 11);
+                            floatingLabel({ x: m.pos.x, y: m.pos.y - 44 }, tObj.name.toUpperCase() + "!", "rgba(250, 204, 21,", 28);
+                        }
+                        playPachinkoChime("jackpot");
+                        if (typeof m.setMovement === "function") m.setMovement();
+                        if (typeof b !== "undefined" && typeof b.setFireCD === "function") {
+                            try { b.setFireCD(); } catch (e) {}
+                        }
+                    }
+                } else {
+                    gk.channeling = true;
+                }
+            } else {
+                gk.channeling = false;
+            }
+            return gk.tier > 0 || gk.channeling;
+        };
 
         const getClassHudState = () => {
             const cid = getActiveClsObj() ? rt.activeClassId : (
@@ -14557,7 +15055,8 @@ const m = {
                 hasClassRuntime("hakari") ? "hakari" :
                 hasClassRuntime("magnus") ? "magnus" :
                 hasClassRuntime("tank") ? "tank" :
-                hasClassRuntime("jayden") ? "jayden" : null
+                hasClassRuntime("jayden") ? "jayden" :
+                hasClassRuntime("goku") ? "goku" : null
             );
             const gHud = getGojoHudState();
             if (!cid && !gHud.active) return { active: false };
@@ -14695,6 +15194,35 @@ const m = {
                 res.weapons["free will is a illusion"] = mkW(jd.freeWillCd, JAYDEN_CONFIG.freeWillIsAnIllusion.cooldownFrames, jd.freeWillBeamT > 0 ? jd.freeWillBeamT / 18 : 0, "#d946ef");
                 res.weapons["i hate chess"] = mkW(jd.hateCd, JAYDEN_CONFIG.iHateChess.cooldownFrames, jd.hateHordeT > 0 ? jd.hateHordeT / JAYDEN_CONFIG.iHateChess.hordeDurationFrames : 0, "#ef4444");
             }
+            if (hasClassRuntime("goku")) {
+                const gk = rt.goku;
+                const tObj = getGokuTierObj(gk.tier);
+                const tiers = GOKU_CONFIG.kiAscension.tiers;
+                const nextTierObj = gk.tier < tiers.length - 1 ? tiers[gk.tier + 1] : null;
+                const maxEn = typeof m !== "undefined" ? (Number(m.maxEnergy) || 1) : 1;
+                const lockedByMaxEn = !!(nextTierObj && maxEn + 1e-4 < (nextTierObj.reqMaxEnergy || 0) && !isUnlimitedEnergyActive());
+                if (fieldId === 25 || cid === "goku") {
+                    res.defBadge = {
+                        label: "Form",
+                        text: lockedByMaxEn
+                            ? `${tObj.short} · ${nextTierObj.short}@${Math.round(nextTierObj.reqMaxEnergy * 100)}`
+                            : `${tObj.short} ${Math.round(gk.meter * 100)}%`,
+                        active: gk.tier > 0 || gk.channeling,
+                        color: tObj.accent,
+                    };
+                }
+                res.fieldMeter = {
+                    label: lockedByMaxEn
+                        ? `${tObj.short} · Need ${Math.round(nextTierObj.reqMaxEnergy * 100)} Max EN`
+                        : `${tObj.short} · ${Math.round(gk.meter * 100)}%`,
+                    ratio: Math.max(0, Math.min(1, gk.meter)),
+                    color: tObj.accent,
+                };
+                res.weapons["ki blast"] = mkW(gk.blastCd, GOKU_CONFIG.kiBlast.cooldownFrames, gk.volleyCd > 0 ? 1 - gk.volleyCd / GOKU_CONFIG.kiBlast.volleyCooldownFrames : 0, tObj.accent);
+                res.weapons["kamehameha"] = mkW(gk.kameCd, GOKU_CONFIG.kamehameha.cooldownFrames, gk.kameCharging ? gk.kameCharge : 0, "#38bdf8");
+                res.weapons["instant transmission"] = mkW(gk.itCd, GOKU_CONFIG.instantTransmission.cooldownFrames, gk.empoweredT > 0 ? gk.empoweredT / GOKU_CONFIG.instantTransmission.empoweredWindowFrames : 0, "#fde047");
+                res.weapons["spirit bomb"] = mkW(gk.spiritCd, GOKU_CONFIG.spiritBomb.cooldownFrames, gk.spiritCharging ? gk.spiritCharge : 0, "#60a5fa");
+            }
             return res;
         };
         const getGojoHudStateLegacyWrap = () => {
@@ -14781,6 +15309,16 @@ const m = {
                     m.maxHealth = cls ? baseHp * (cls.maxHealthMult || 1) : baseHp;
                     m.health = Math.min(m.maxHealth, m.maxHealth * ratio);
                     try { simulation.updateHealthBar && simulation.updateHealthBar(); } catch (e) {}
+                }
+                if (typeof m.setMaxEnergy === "function") {
+                    m.setMaxEnergy(false);
+                }
+                if (cls && cls.id === "goku") {
+                    if (prevClassId !== "goku") {
+                        m.energy = Math.max(m.energy || 0, m.maxEnergy || 1.5);
+                    }
+                } else if (prevClassId === "goku" && Number.isFinite(m.maxEnergy)) {
+                    m.energy = Math.min(m.energy || 0, m.maxEnergy);
                 }
                 if (typeof m.setMovement === "function") m.setMovement();
                 if (cls && cls.blocksWeapons && typeof m.fireCDcycle === "number") {
@@ -14924,6 +15462,7 @@ const m = {
             MAGNUS_CONFIG,
             TANK_CONFIG,
             JAYDEN_CONFIG,
+            GOKU_CONFIG,
             CLASS_DEFS,
             CLASS_BY_ID,
             isClassAllowed,
@@ -14938,6 +15477,11 @@ const m = {
             isMagnusActive,
             isTankActive,
             isJaydenActive,
+            isGokuActive,
+            isGokuVisualActive,
+            getGokuTierObj,
+            resolveGokuTierFromMeter,
+            drawGokuHeadDetails,
             isTankTransformed,
             getTankTransformT: () => rt.tank.transformT,
             isJaydenLaserActive: () => !!(hasClassRuntime("jayden") && rt.jayden.laserActive),
@@ -14957,6 +15501,7 @@ const m = {
             hasClassRuntime,
             hasGojoAbilityAccess,
             hasClassAbilityAccess,
+            isClassModEnabled,
             isExperimentMode,
             isGojoWeaponName,
             isClassWeaponName,
@@ -14983,14 +15528,42 @@ const m = {
             setCursedPose,
             spawnCursedParticle,
             getCursedPoseAnchors: () => rt.cursedPose.anchors,
-            getEnergyCostMult: () => (isGojoActive() ? GOJO_CONFIG.sixEyes.energyCostMult : 1),
+            getMaxEnergyMult: () => (hasClassRuntime("goku") ? GOKU_CONFIG.martialArtist.maxEnergyMult : 1),
+            getEnergyCostMult: () => {
+                if (isGojoActive()) return GOJO_CONFIG.sixEyes.energyCostMult;
+                if (hasClassRuntime("goku")) return getGokuTierObj().energyCostMult;
+                return 1;
+            },
             getEnergyRegenMult: () => {
+                if (hasClassRuntime("goku") && rt.goku.channeling) return 0;
                 let mult = 1;
                 if (hasClassRuntime("saitama")) mult *= SAITAMA_CONFIG.heroHobby.energyRegenMult;
+                if (hasClassRuntime("goku")) mult *= GOKU_CONFIG.martialArtist.energyRegenMult;
                 if (hasClassRuntime("magnus") && (ownsClassField("magnus") || isMagnusActive()) && rt.magnus.onLightTile) {
                     mult *= MAGNUS_CONFIG.positionalPlay.lightRegenMult;
                 }
                 return mult;
+            },
+            getFireRateMult: () => (hasClassRuntime("goku") ? (1 / Math.max(0.1, getGokuTierObj().fireRateMult || 1)) : 1),
+            getGokuMaxEnergyTechFreqMult: (techObj) => {
+                if (!hasClassRuntime("goku") || !techObj || typeof techObj !== "object" || techObj.isBadRandomOption) return 1;
+                const nm = String(techObj.name || "").toLowerCase();
+                if (
+                    nm === "overcharge" ||
+                    nm === "ground state" ||
+                    nm === "mass hyperboloid" ||
+                    nm === "capacitor bank" ||
+                    nm === "energy conservation" ||
+                    nm === "waste heat recovery" ||
+                    nm === "vacuum energy"
+                ) {
+                    return GOKU_CONFIG.martialArtist.maxEnergyTechFreqMult;
+                }
+                const desc = String(techObj.description || "").toLowerCase();
+                if (desc.includes("maxenergy") || desc.includes("max energy")) {
+                    return GOKU_CONFIG.martialArtist.maxEnergyTechFreqMult;
+                }
+                return 1;
             },
             isUnlimitedEnergyActive,
             getKnockbackTakenMult: () => (hasClassRuntime("saitama") ? SAITAMA_CONFIG.heroHobby.knockbackTakenMult : 1),
@@ -15016,6 +15589,7 @@ const m = {
             stepPositionalPlayField,
             stepTankTransformField,
             stepLaserEyesField,
+            stepKiAscensionField,
             tryBlockWithShutter,
             floatingLabel,
             getGojoState: () => rt.gojo,
@@ -15032,6 +15606,9 @@ const m = {
                 if (hasClassRuntime("tank") && rt.tank.transformT >= 0.5 && rt.tank.treadsDashT <= 0) {
                     mult *= TANK_CONFIG.transform.speedMult;
                 }
+                if (hasClassRuntime("goku")) {
+                    mult *= getGokuTierObj().speedMult;
+                }
                 return mult;
             },
             getDamageTakenMult: () => {
@@ -15042,7 +15619,12 @@ const m = {
                 }
                 return mult;
             },
-            getDamageDealtMult: () => { const c = getActiveClsObj(); return c ? (c.damageMult || 1) : 1; },
+            getDamageDealtMult: () => {
+                const c = getActiveClsObj();
+                let mult = c ? (c.damageMult || 1) : 1;
+                if (hasClassRuntime("goku")) mult *= getGokuTierObj().dmgMult;
+                return mult;
+            },
             getBulletSpeedMult: () => { const c = getActiveClsObj(); return c ? (c.bulletSpeedMult || 1) : 1; },
             getPlayerAlphaMult: () => (getActiveClsObj() && rt.activeClassId === "ghost" ? 0.55 : 1),
             isWeaponsLocked: () => !!(getActiveClsObj() && getActiveClsObj().blocksWeapons),
@@ -15141,6 +15723,34 @@ const m = {
                     }
                     return false;
                 }
+                if (hasClassRuntime("goku") && rt.goku.tier >= 5 && rt.goku.uiDodgeCd <= 0 && !rt.goku.channeling) {
+                    const uiChance = getGokuTierObj(rt.goku.tier).dodgeChance || 0.45;
+                    if (Math.random() < uiChance) {
+                        const gk = rt.goku;
+                        gk.uiDodgeCd = GOKU_CONFIG.kiAscension.uiDodgeCdFrames;
+                        if (typeof m !== "undefined") {
+                            m.immuneCycle = Math.max(m.immuneCycle || 0, (m.cycle || 0) + GOKU_CONFIG.kiAscension.uiDodgeInvulnFrames);
+                            if (m.pos) {
+                                let away = (m.angle || 0) + Math.PI * 0.5;
+                                if (source && source.position) {
+                                    away = Math.atan2(m.pos.y - source.position.y, m.pos.x - source.position.x) + (Math.random() < 0.5 ? 1 : -1) * 0.85;
+                                }
+                                const dx = Math.cos(away);
+                                const dy = Math.sin(away);
+                                for (let k = 0; k < 3; k++) {
+                                    gk.afterimages.push({ x: m.pos.x - dx * k * 14, y: m.pos.y - dy * k * 10, t: 22 - k * 4, maxT: 22, color: "#e2e8f0" });
+                                }
+                                if (typeof player !== "undefined" && typeof Matter !== "undefined" && Matter.Body) {
+                                    Matter.Body.setVelocity(player, { x: dx * 10, y: Math.min(2, dy * 5 - 2) });
+                                }
+                                flash(m.pos.x, m.pos.y, 64, "rgba(226, 232, 240, 0.55)", 9);
+                                floatingLabel({ x: m.pos.x, y: m.pos.y - 38 }, "INSTINCT DODGE", "rgba(226, 232, 240,", 24);
+                                playPachinkoChime("dodge");
+                            }
+                        }
+                        return false;
+                    }
+                }
                 const cls = getActiveClsObj();
                 if (!cls) return dmg;
                 if (cls.id === "ghost") {
@@ -15189,6 +15799,12 @@ const m = {
                 }
                 if (hasClassRuntime("tank") && rt.tank.siegeT > 0) {
                     dmg *= TANK_CONFIG.siegeMode.damageMult;
+                }
+                if (hasClassRuntime("goku")) {
+                    dmg *= getGokuTierObj().dmgMult;
+                    if (rt.goku.empoweredT > 0) {
+                        dmg *= GOKU_CONFIG.instantTransmission.empoweredDmgMult;
+                    }
                 }
                 return dmg;
             },
@@ -15746,7 +16362,52 @@ const m = {
                     }
                 }
 
-                // Movement lock hold for Saitama/Magnus/Tank/Jayden channeling
+                // Tick Goku runtime (Ki Ascension cooldowns, upkeep drain, decay & afterimages)
+                if (hasClassRuntime("goku") && typeof m !== "undefined" && m.alive) {
+                    const gk = rt.goku;
+                    const cfg = GOKU_CONFIG.kiAscension;
+                    if (gk.stepDownCd > 0) gk.stepDownCd--;
+                    if (gk.gateWarnCd > 0) gk.gateWarnCd--;
+                    if (gk.uiDodgeCd > 0) gk.uiDodgeCd--;
+                    if (gk.blastCd > 0) gk.blastCd--;
+                    if (gk.volleyCd > 0) gk.volleyCd--;
+                    if (gk.kameCd > 0) gk.kameCd--;
+                    if (gk.kameWarpCd > 0) gk.kameWarpCd--;
+                    if (gk.kameBeamT > 0) gk.kameBeamT--;
+                    if (gk.itCd > 0) gk.itCd--;
+                    if (gk.itDecoyCd > 0) gk.itDecoyCd--;
+                    if (gk.empoweredT > 0) gk.empoweredT--;
+                    if (gk.spiritCd > 0) gk.spiritCd--;
+                    if (gk.spiritHurlCd > 0) gk.spiritHurlCd--;
+                    if (gk.auraShockT > 0) gk.auraShockT--;
+                    for (let i = gk.afterimages.length - 1; i >= 0; i--) {
+                        if (--gk.afterimages[i].t <= 0) gk.afterimages.splice(i, 1);
+                    }
+                    if (gk.tier > 0 && !gk.channeling && !isUnlimitedEnergyActive()) {
+                        const tObj = getGokuTierObj(gk.tier);
+                        if (tObj.upkeepPerFrame > 0) {
+                            m.energy = Math.max(0, m.energy - tObj.upkeepPerFrame);
+                        }
+                        if (m.energy <= 0.004) {
+                            const prevTier = gk.tier;
+                            gk.meter = Math.max(0, gk.meter - cfg.decayPerFrameWhenEmpty);
+                            const nextTier = resolveGokuTierFromMeter(gk.meter);
+                            if (nextTier !== prevTier) {
+                                gk.tier = nextTier;
+                                m.fieldMeterColor = getGokuTierObj(nextTier).accent;
+                                if (typeof m.setMovement === "function") m.setMovement();
+                                if (typeof b !== "undefined" && typeof b.setFireCD === "function") {
+                                    try { b.setFireCD(); } catch (e) {}
+                                }
+                                if (m.pos) {
+                                    floatingLabel({ x: m.pos.x, y: m.pos.y - 36 }, nextTier === 0 ? "BASE FORM" : getGokuTierObj(nextTier).short, "rgba(226, 232, 240,", 20);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Movement lock hold for Saitama/Magnus/Tank/Jayden/Goku channeling
                 if (typeof m !== "undefined" && m.alive && !gojoRuntime && isMovementLocked() && typeof player !== "undefined" && typeof Matter !== "undefined" && Matter.Body) {
                     Matter.Body.setVelocity(player, { x: 0, y: 0 });
                     if (typeof simulation !== "undefined") player.force.y = -player.mass * (simulation.g || 0);
@@ -15822,6 +16483,7 @@ const m = {
                     const cls = CLASS_BY_ID[clsId];
                     let spd = cls ? (cls.speedMult || 1) : 1;
                     if (clsId === "tank" && rt.tank.transformT >= 0.5 && rt.tank.treadsDashT <= 0) spd *= TANK_CONFIG.transform.speedMult;
+                    if (clsId === "goku") spd *= getGokuTierObj().speedMult;
                     if (spd !== 1 && Math.abs(player.velocity.x) > 1.0) {
                         if (spd < 1) {
                             Matter.Body.setVelocity(player, { x: player.velocity.x * 0.962, y: player.velocity.y });
@@ -16473,6 +17135,143 @@ const m = {
                         ctx.fillText(txt, m.pos.x, by + bh * 0.5 + 1);
                         ctx.restore();
                     }
+                    // Goku Saiyan Tiered Aura, Lightning Sparks, Afterimages, Form Pill & Overhead Spirit Bomb Sphere
+                    if (hasClassRuntime("goku")) {
+                        const gk = rt.goku;
+                        const tObj = getGokuTierObj(gk.tier);
+                        for (const af of gk.afterimages) {
+                            const al = (af.t / Math.max(1, af.maxT)) * 0.48;
+                            ctx.save();
+                            ctx.globalAlpha = al;
+                            ctx.beginPath();
+                            ctx.arc(af.x, af.y, 28, 0, TAU);
+                            ctx.fillStyle = af.color || tObj.accent;
+                            ctx.fill();
+                            ctx.strokeStyle = "#f8fafc";
+                            ctx.lineWidth = 2;
+                            ctx.stroke();
+                            ctx.restore();
+                        }
+                        if (gk.tier > 0 || gk.channeling || gk.auraShockT > 0) {
+                            const baseR = 38 + gk.tier * 4 + (gk.channeling ? 8 : 0);
+                            const flameCount = 8 + gk.tier * 2;
+                            ctx.save();
+                            // Outer flickering Saiyan aura ring
+                            ctx.beginPath();
+                            for (let s = 0; s <= flameCount; s++) {
+                                const ang = (s / flameCount) * TAU;
+                                const spike = s % 2 === 0 ? 9 + gk.tier * 2.5 + Math.sin(cyc * 0.45 + s * 1.3) * 4 : -2;
+                                const r = baseR + spike;
+                                const px = m.pos.x + Math.cos(ang) * r;
+                                const py = m.pos.y + Math.sin(ang) * r * 1.08;
+                                if (s === 0) ctx.moveTo(px, py);
+                                else ctx.lineTo(px, py);
+                            }
+                            ctx.closePath();
+                            ctx.fillStyle = tObj.auraColor;
+                            ctx.globalAlpha = gk.tier === 0 ? 0.14 : (0.18 + gk.tier * 0.03);
+                            ctx.fill();
+                            ctx.globalAlpha = gk.tier === 0 ? 0.45 : 0.85;
+                            ctx.strokeStyle = tObj.accent;
+                            ctx.lineWidth = gk.tier >= 4 ? 2.8 : 2.1;
+                            ctx.stroke();
+
+                            // SSJ2 & SSJ3 electric bio-lightning crackles
+                            if (gk.tier === 2 || gk.tier === 3) {
+                                ctx.strokeStyle = gk.tier === 2 ? "#7dd3fc" : "#fef08a";
+                                ctx.lineWidth = 2;
+                                for (let bIdx = 0; bIdx < gk.tier + 1; bIdx++) {
+                                    const ang = ((cyc * 0.27 + bIdx * 1.9) % TAU);
+                                    const x1 = m.pos.x + Math.cos(ang) * (baseR * 0.72);
+                                    const y1 = m.pos.y + Math.sin(ang) * (baseR * 0.72);
+                                    const xm = m.pos.x + Math.cos(ang + 0.28) * (baseR + 8);
+                                    const ym = m.pos.y + Math.sin(ang + 0.28) * (baseR + 8);
+                                    const x2 = m.pos.x + Math.cos(ang - 0.12) * (baseR + 18);
+                                    const y2 = m.pos.y + Math.sin(ang - 0.12) * (baseR + 18);
+                                    ctx.beginPath();
+                                    ctx.moveTo(x1, y1);
+                                    ctx.lineTo(xm, ym);
+                                    ctx.lineTo(x2, y2);
+                                    ctx.stroke();
+                                }
+                            }
+                            // Ultra Instinct silver shimmer & dodge ring
+                            if (gk.tier >= 5) {
+                                ctx.beginPath();
+                                ctx.arc(m.pos.x, m.pos.y, baseR + 14 + Math.sin(cyc * 0.22) * 3, 0, TAU);
+                                ctx.strokeStyle = "rgba(226, 232, 240, 0.78)";
+                                ctx.setLineDash([7, 6]);
+                                ctx.lineDashOffset = -cyc * 0.8;
+                                ctx.lineWidth = 2.2;
+                                ctx.stroke();
+                                ctx.setLineDash([]);
+                            }
+                            // Tier-up radial shockwave flash
+                            if (gk.auraShockT > 0) {
+                                const prog = 1 - gk.auraShockT / 20;
+                                ctx.beginPath();
+                                ctx.arc(m.pos.x, m.pos.y, 44 + prog * 120, 0, TAU);
+                                ctx.strokeStyle = tObj.accent;
+                                ctx.globalAlpha = 1 - prog;
+                                ctx.lineWidth = 6 * (1 - prog) + 1.5;
+                                ctx.stroke();
+                            }
+                            ctx.restore();
+                        }
+                        if (gk.empoweredT > 0) {
+                            ctx.save();
+                            ctx.beginPath();
+                            ctx.arc(m.pos.x, m.pos.y, 35, 0, TAU);
+                            ctx.strokeStyle = "rgba(250, 204, 21, 0.85)";
+                            ctx.lineWidth = 2.4;
+                            ctx.stroke();
+                            ctx.restore();
+                        }
+                        // Overhead channeling Spirit Bomb Genki sphere
+                        if (gk.spiritCharging && gk.spiritOrbPos) {
+                            const op = gk.spiritOrbPos;
+                            const rad = 26 + gk.spiritCharge * 74;
+                            ctx.save();
+                            const grad = ctx.createRadialGradient(op.x, op.y, rad * 0.2, op.x, op.y, rad);
+                            grad.addColorStop(0, "rgba(255, 255, 255, 0.98)");
+                            grad.addColorStop(0.5, "rgba(125, 211, 252, 0.82)");
+                            grad.addColorStop(1, "rgba(37, 99, 235, 0.14)");
+                            ctx.beginPath();
+                            ctx.arc(op.x, op.y, rad, 0, TAU);
+                            ctx.fillStyle = grad;
+                            ctx.fill();
+                            ctx.strokeStyle = "rgba(224, 242, 254, 0.95)";
+                            ctx.lineWidth = 3;
+                            ctx.stroke();
+                            for (let k = 0; k < 5; k++) {
+                                const ang = (cyc * 0.12 + (k * TAU) / 5);
+                                const dIn = rad + 36 - ((cyc * 4 + k * 9) % 36);
+                                ctx.beginPath();
+                                ctx.arc(op.x + Math.cos(ang) * dIn, op.y + Math.sin(ang) * dIn, 3.2, 0, TAU);
+                                ctx.fillStyle = "#e0f2fe";
+                                ctx.fill();
+                            }
+                            ctx.restore();
+                        }
+                        // Overhead form badge (non-hue-only text + compact charge bar when channeling/transformed)
+                        if (gk.tier > 0 || gk.channeling) {
+                            ctx.save();
+                            const labelTxt = `${tObj.short} ${Math.round(gk.meter * 100)}%`;
+                            ctx.font = "900 12px Arial, sans-serif";
+                            ctx.textAlign = "center";
+                            const bw = Math.max(70, ctx.measureText(labelTxt).width + 16);
+                            const bx = m.pos.x - bw * 0.5;
+                            const by = m.pos.y - 78;
+                            ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
+                            ctx.strokeStyle = tObj.accent;
+                            ctx.lineWidth = 1.6;
+                            ctx.fillRect(bx, by, bw, 19);
+                            ctx.strokeRect(bx, by, bw, 19);
+                            ctx.fillStyle = "#f8fafc";
+                            ctx.fillText(labelTxt, m.pos.x, by + 13.5);
+                            ctx.restore();
+                        }
+                    }
                     if (cls && cls.id !== "gojo") {
                         ctx.save();
                         ctx.beginPath();
@@ -16585,6 +17384,10 @@ const m = {
                 } else if (cls.id === "jayden") {
                     const jd = rt.jayden;
                     statusLine = `${jd.onBoard ? "On Chess Board (+DMG/Regen)" : "Off Board"} · I'm not playing chess! (+75% Diff)`;
+                } else if (cls.id === "goku") {
+                    const gk = rt.goku;
+                    const tObj = getGokuTierObj(gk.tier);
+                    statusLine = `Form: ${tObj.name} (${Math.round(gk.meter * 100)}%) · +50% Max Energy & +45% Ki Regen · +20% Diff`;
                 }
                 return {
                     enabled: true,

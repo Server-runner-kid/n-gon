@@ -299,6 +299,7 @@
             hakari: "rgba(16,185,129,0.75)",
             magnus: "rgba(226,232,240,0.8)",
             jayden: "rgba(249,115,22,0.75)",
+            goku: "rgba(249,115,22,0.8)",
           };
           const col = clsColMap[st.cs];
           if (col) {

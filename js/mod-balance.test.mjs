@@ -19,8 +19,8 @@ const {
   verifyWeaponUpgradesCoverage,
 } = modBalance;
 
-test('all 61 mod, cursed technique, and class weapons have at least 3 dedicated upgrades', () => {
-  assert.equal(ALL_WEAPON_KEYS.length, 61);
+test('all 65 mod, cursed technique, and class weapons have at least 3 dedicated upgrades', () => {
+  assert.equal(ALL_WEAPON_KEYS.length, 65);
   const res = verifyWeaponUpgradesCoverage(ALL_WEAPON_KEYS);
   assert.equal(res.ok, true, `Missing upgrades for: ${res.missing.join(', ')}`);
   for (const w of ALL_WEAPON_KEYS) {
@@ -28,8 +28,8 @@ test('all 61 mod, cursed technique, and class weapons have at least 3 dedicated 
   }
 });
 
-test('all 12 mod and class fields are registered in canonical field list', () => {
-  assert.equal(ALL_FIELD_KEYS.length, 12);
+test('all 13 mod and class fields are registered in canonical field list', () => {
+  assert.equal(ALL_FIELD_KEYS.length, 13);
   assert.ok(ALL_FIELD_KEYS.includes('phase-shift field'));
   assert.ok(ALL_FIELD_KEYS.includes('polarity field'));
   assert.ok(ALL_FIELD_KEYS.includes('entropy field'));
@@ -40,6 +40,7 @@ test('all 12 mod and class fields are registered in canonical field list', () =>
   assert.ok(ALL_FIELD_KEYS.includes('positional play'));
   assert.ok(ALL_FIELD_KEYS.includes('transform'));
   assert.ok(ALL_FIELD_KEYS.includes('laser eyes'));
+  assert.ok(ALL_FIELD_KEYS.includes('ki ascension'));
 });
 
 test('pickChainTargets selects closest ray hit and chains nearby unblocked mobs with falloff', () => {
@@ -593,6 +594,7 @@ test('all 35 modded weapons execute fire, right-click altFire, tick, and draw sa
     "knight's gambit", 'baby magnus gambit', "bishop's diagonal", "rook's castle", 'checkmate',
     'cannon', 'treads', 'barrage', 'siege mode',
     'stop distracting me!', 'you should watch the sindarov vs gukesh game!', 'stalemate', 'free will is a illusion', 'i hate chess',
+    'ki blast', 'kamehameha', 'instant transmission', 'spirit bomb',
   ]);
   for (const key of ALL_WEAPON_KEYS.filter((k) => !CLASS_EXCLUSIVE_ABILITIES.has(k))) {
     assert.equal(NM.isWeaponEnabled(key), true, `weapon mod for ${key} should be active`);
@@ -770,7 +772,7 @@ test('Co-op Boss evaluateWeakPointSync requires 2 different players when >=2 ali
 test('Class Skins enforce max 1 class, Chaos Tech swaps guns + techs, and Overclock cycles heat stalls cleanly', () => {
   const env = createGameSandbox();
   const { m, tech } = env;
-  assert.equal(m.classSystem.CLASS_DEFS.length, 13);
+  assert.equal(m.classSystem.CLASS_DEFS.length, 14);
   let cls = m.classSystem.selectClassExclusive(null, 'glass_cannon');
   assert.equal(cls, 'glass_cannon');
   cls = m.classSystem.selectClassExclusive(cls, 'tank');
@@ -1493,7 +1495,7 @@ test('Reworked weapons (nanite, vortex, scattergun, chain lightning, turret depl
   assert.match(levelJs, /getExitActors/);
 });
 
-test('all 73 guns and 25 fields resolve distinct bespoke SVG icons via ngonIcons', () => {
+test('all 77 guns and 26 fields resolve distinct bespoke SVG icons via ngonIcons', () => {
   const iconSandbox = { window: null, globalThis: null, console };
   iconSandbox.window = iconSandbox;
   iconSandbox.globalThis = iconSandbox;
@@ -1511,8 +1513,8 @@ test('all 73 guns and 25 fields resolve distinct bespoke SVG icons via ngonIcons
   ];
   const allGuns = [...baseGuns, ...ALL_WEAPON_KEYS];
   const allFields = [...baseFields, ...ALL_FIELD_KEYS, 'infinity'];
-  assert.equal(allGuns.length, 73);
-  assert.equal(allFields.length, 25);
+  assert.equal(allGuns.length, 77);
+  assert.equal(allFields.length, 26);
 
   const fallbackSentinel = iconSandbox.ngonIcons.gunSvg('__unknown_sentinel__');
   const gunSvgs = new Set();
@@ -1523,7 +1525,7 @@ test('all 73 guns and 25 fields resolve distinct bespoke SVG icons via ngonIcons
     assert.doesNotMatch(svg, /<circle cx="16" cy="16" r="10" fill="none" stroke="var\(--ui-accent,#0891b2\)" stroke-width="2"\/>/, `gun ${name} should use bespoke icon, not hash fallback`);
     gunSvgs.add(svg);
   }
-  assert.equal(gunSvgs.size, 73, 'every one of the 73 guns must have a distinct silhouette');
+  assert.equal(gunSvgs.size, 77, 'every one of the 77 guns must have a distinct silhouette');
 
   const fieldSvgs = new Set();
   for (const name of allFields) {
@@ -1532,7 +1534,7 @@ test('all 73 guns and 25 fields resolve distinct bespoke SVG icons via ngonIcons
     assert.doesNotMatch(svg, /<polygon points="16\.0,6\.0/, `field ${name} should use bespoke icon, not hash fallback`);
     fieldSvgs.add(svg);
   }
-  assert.equal(fieldSvgs.size, 25, 'every one of the 25 fields must have a distinct silhouette');
+  assert.equal(fieldSvgs.size, 26, 'every one of the 26 fields must have a distinct silhouette');
 
   // Verify hyphenated aliases resolve identically to canonical gun/field names
   for (const [alias, canonical] of [
@@ -2634,9 +2636,15 @@ test('Experiment Mode exposes Gojo abilities and Infinity without needing the Go
   assert.equal(purpleGun.isEnabled(), false);
   assert.equal(voidGun.isEnabled(), false);
 
-  // Inside Experiment Mode without Gojo class, all 4 abilities + Infinity are enabled and usable
+  // Even inside Experiment Mode, Gojo abilities stay disabled while class_skins mod is OFF
   sandbox.build.isExperimentSelection = true;
   sandbox.build.isExperimentRun = true;
+  assert.equal(m.fieldUpgrades[19].isEnabled(), false);
+  assert.equal(redGun.isEnabled(), false);
+
+  // With class_skins mod ON in Experiment Mode (without Gojo class selected), all 4 abilities + Infinity are enabled and usable
+  env.NM.select('class_skins', true, true);
+  env.NM.applySelection();
   assert.equal(m.fieldUpgrades[19].isEnabled(), true);
   assert.equal(redGun.isEnabled(), true);
   assert.equal(blueGun.isEnabled(), true);
@@ -3388,11 +3396,12 @@ test('All 5 new classes: difficulty scaling, readable picker cards, zero-start o
   assert.equal(sandbox.ngonModBalance.getHotbarDisplayName('you should watch the sindarov vs gukesh game!'), 'Sindarov vs. Gukesh');
   assert.equal(sandbox.ngonModBalance.getHotbarDisplayName('consecutive normal punches'), 'Consec. Punches');
 
-  // Difficulty multipliers: +10% Hakari/Magnus/Tank, +25% Saitama (Too strong), +75% Jayden (I'm not playing chess!)
+  // Difficulty multipliers: +10% Hakari/Magnus/Tank, +20% Goku, +25% Saitama, +75% Jayden
   const expectedDiff = {
     hakari: 1.10,
     magnus: 1.10,
     tank: 1.10,
+    goku: 1.20,
     saitama: 1.25,
     jayden: 1.75,
   };
@@ -3413,12 +3422,14 @@ test('All 5 new classes: difficulty scaling, readable picker cards, zero-start o
   assert.match(grid.innerHTML, /Hakari/);
   assert.match(grid.innerHTML, /Magnus Carlsen/);
   assert.match(grid.innerHTML, /Jayden Angulo/);
+  assert.match(grid.innerHTML, /Goku/);
 
-  // Orb progression: Saitama / Hakari / Magnus start with 0 weapons and ONLY unlock their own gated class abilities
+  // Orb progression: Saitama / Hakari / Magnus / Goku start with 0 weapons and ONLY unlock their own gated class abilities
   for (const [cid, expectedOrder] of [
     ['saitama', ['normal punch', 'consecutive normal punches', 'serious punch', 'serious sneeze']],
     ['hakari', ['pachinko ball', 'slot spin', 'riichi reach', 'idle death gamble']],
     ['magnus', ["knight's gambit", "bishop's diagonal", "rook's castle", 'checkmate', 'baby magnus gambit']],
+    ['goku', ['ki blast', 'kamehameha', 'instant transmission', 'spirit bomb']],
   ]) {
     cs.selectClass(cid);
     assert.equal(b.inventory.length, 0, `${cid} starts with 0 weapons`);
@@ -4979,9 +4990,9 @@ test('tactical modded weapon energy & ammo rebalance gates spam while preserving
   m.classSystem.selectClass(null);
 });
 
-test('Experimental Mode exposes all modded weapons, fields, and gun techs even when mods are off', () => {
+test('Disabled mods hide modded weapons, fields, and techs (even in Experiment Mode), and multiplayer techs never unlock in singleplayer', () => {
   const env = createGameSandbox();
-  const { NM, sandbox, m, b, tech } = env;
+  const { NM, sandbox, m, b, tech, peers, stepFrame } = env;
 
   // Ensure all mods and classes are OFF
   for (const mod of NM.mods) mod.sel = false;
@@ -4990,67 +5001,276 @@ test('Experimental Mode exposes all modded weapons, fields, and gun techs even w
 
   const moddedGuns = b.guns.slice(12).filter(Boolean);
   const moddedFields = m.fieldUpgrades.slice(12).filter(Boolean);
-  assert.ok(moddedGuns.length >= 60, `expected all modded weapons 12..72 (got ${moddedGuns.length})`);
-  assert.equal(moddedFields.length, 13, 'expected all 13 modded fields 12..24');
+  const modTechs = tech.tech.filter((t) => t && t.isNativeModTech);
+  assert.ok(moddedGuns.length >= 64, `expected all modded weapons 12..76 (got ${moddedGuns.length})`);
+  assert.equal(moddedFields.length, 14, 'expected all 14 modded fields 12..25');
+  assert.equal(modTechs.length, 209, 'expected all 209 modded techs');
 
-  // 1) Outside Experiment Mode with mods OFF, every modded weapon and field stays disabled
+  // 1) Both outside AND inside Experiment Mode, off-mod weapons, fields, and techs stay completely disabled/hidden
+  for (const [expSel, expRun] of [[false, false], [true, false], [false, true], [true, true]]) {
+    sandbox.build.isExperimentSelection = expSel;
+    sandbox.build.isExperimentRun = expRun;
+    for (const gun of moddedGuns) {
+      assert.equal(gun.isEnabled(), false, `Off-mod weapon "${gun.name}" must stay disabled (expSel=${expSel}, expRun=${expRun})`);
+    }
+    for (const field of moddedFields) {
+      assert.equal(field.isEnabled(), false, `Off-mod field "${field.name}" must stay disabled (expSel=${expSel}, expRun=${expRun})`);
+    }
+    for (const t of modTechs) {
+      assert.equal(typeof t.isModEnabled === 'function' ? t.isModEnabled() : true, false, `Off-mod tech "${t.name}" must report isModEnabled()=false`);
+      assert.equal(t.allowed(), false, `Off-mod tech "${t.name}" must not be allowed when mod is off`);
+    }
+  }
   sandbox.build.isExperimentSelection = false;
   sandbox.build.isExperimentRun = false;
-  for (const gun of moddedGuns) {
-    assert.equal(gun.isEnabled(), false, `Outside Experiment Mode with mods off, weapon "${gun.name}" must stay disabled`);
-  }
-  for (const field of moddedFields) {
-    assert.equal(field.isEnabled(), false, `Outside Experiment Mode with mods off, field "${field.name}" must stay disabled`);
-  }
 
-  // 2) Inside Experiment Selection with mods OFF, all modded weapons & fields report enabled
+  // 2) Enabling specific mods exposes ONLY those weapons, fields, and techs in Experiment Mode
+  NM.select('sword', true, true);
+  NM.select('tachyon', true, true);
+  NM.select('straw_doll', true, true);
+  NM.select('techpack', true, true);
+  NM.select('class_skins', true, true);
+  NM.byId.class_skins.cfg.cls_tank = false; // Disable Tank specifically while Gojo stays ON
+  NM.applySelection();
+
   sandbox.build.isExperimentSelection = true;
-  sandbox.build.isExperimentRun = false;
-  for (const gun of moddedGuns) {
-    assert.equal(gun.isEnabled(), true, `Experiment Selection must expose weapon "${gun.name}" even with mods off`);
-  }
-  for (const field of moddedFields) {
-    assert.equal(field.isEnabled(), true, `Experiment Selection must expose field "${field.name}" even with mods off`);
-  }
+  assert.equal(b.guns.find((g) => g.name === 'sword').isEnabled(), true);
+  assert.equal(b.guns.find((g) => g.name === 'straw doll').isEnabled(), true);
+  assert.equal(b.guns.find((g) => g.name === 'scythe').isEnabled(), false);
+  assert.equal(m.fieldUpgrades[12].isEnabled(), true, 'Tachyonic Field enabled when tachyon mod is ON');
+  assert.equal(m.fieldUpgrades[13].isEnabled(), false, 'Singularity Field hidden when singularity mod is OFF');
+  assert.equal(m.fieldUpgrades[19].isEnabled(), true, 'Gojo Infinity enabled when class_skins + cls_gojo are ON');
+  assert.equal(m.fieldUpgrades[23].isEnabled(), false, 'Tank Transform hidden when cls_tank is OFF');
+  assert.equal(b.guns.find((g) => g.name === 'reversal red').isEnabled(), true);
+  assert.equal(b.guns.find((g) => g.name === 'cannon').isEnabled(), false);
 
-  // 3) Dedicated modded weapon techs unlock when equipped in Experiment Mode even with mods OFF
   b.giveGuns('sword');
-  b.giveGuns('magnet gun');
   b.giveGuns('straw doll');
-  for (const [reqGun, techName] of [
-    ['sword', 'greatsword'],
-    ['magnet gun', 'ferromagnetic core'],
-    ['straw doll', 'hairpin'],
-  ]) {
-    const t = tech.tech.find((x) => x && x.name === techName && x.requires === reqGun);
-    assert.ok(t, `expected tech "${techName}" for "${reqGun}"`);
-    assert.equal(t.allowed(), true, `Tech "${techName}" should be allowed in Experiment Mode even with mods off`);
+  b.giveGuns('scythe'); // force-equipped in inventory should still respect off-mod
+  const greatsword = tech.tech.find((t) => t.name === 'greatsword' && t.requires === 'sword');
+  const hairpin = tech.tech.find((t) => t.name === 'hairpin' && t.requires === 'straw doll');
+  const twinCrescent = tech.tech.find((t) => t.name === 'twin crescent' && t.requires === 'scythe');
+  const nanite = tech.tech.find((t) => t.name === 'nanite regeneration');
+  const bunkerBuster = tech.tech.find((t) => t.name === 'bunker buster');
+  const redMax = tech.tech.find((t) => t.name === 'maximum output: red');
+  assert.equal(greatsword.isModEnabled(), true);
+  assert.equal(greatsword.allowed(), true);
+  assert.equal(hairpin.isModEnabled(), true);
+  assert.equal(hairpin.allowed(), true);
+  assert.equal(twinCrescent.isModEnabled(), false);
+  assert.equal(twinCrescent.allowed(), false);
+  assert.equal(nanite.isModEnabled(), true);
+  assert.equal(bunkerBuster.isModEnabled(), false);
+  assert.equal(redMax.isModEnabled(), true);
+  sandbox.build.isExperimentSelection = false;
+
+  // 3) Multiplayer techs (mp_tech) stay disabled and are never granted in singleplayer
+  NM.select('mp_tech', true, true);
+  NM.applySelection();
+  const mpTechNames = ['shared shield', 'energy link', 'squad strength'];
+
+  // Singleplayer (peers=[]): never enabled, never allowed, never eligible for random/orb pools
+  peers.length = 0;
+  sandbox.ngonMP.S.solo = false;
+  sandbox.saveGame.isRewindable = () => false;
+  for (const name of mpTechNames) {
+    const t = tech.tech.find((x) => x.name === name);
+    assert.equal(t.isModEnabled(), false, `Singleplayer must hide MP tech "${name}"`);
+    assert.equal(t.allowed(), false, `Singleplayer must never allow MP tech "${name}"`);
+  }
+  const spPool = tech.tech.filter((t) => t && t.count < t.maxCount && !t.isJunk && !t.isLore && !t.isBadRandomOption && t.allowed());
+  for (const name of mpTechNames) {
+    assert.equal(spPool.some((t) => t.name === name), false, `Singleplayer tech pool must exclude "${name}"`);
+  }
+  assert.equal(spPool.some((t) => t.name === 'twin crescent'), false, 'Singleplayer/run tech pool must exclude disabled weapon techs');
+
+  // Solo toggle in lobby (S.solo = true even if peers non-empty): still blocked
+  peers.push({ id: 'p2', alive: true, dead: false, downed: false, cur: { x: 80, y: 0 } });
+  sandbox.ngonMP.S.solo = true;
+  for (const name of mpTechNames) {
+    const t = tech.tech.find((x) => x.name === name);
+    assert.equal(t.isModEnabled(), false, `Solo mode must hide MP tech "${name}"`);
+    assert.equal(t.allowed(), false, `Solo mode must disallow MP tech "${name}"`);
+  }
+  stepFrame(2);
+  assert.equal(tech.modSquadBonusMult, 1, 'Squad bonus stays neutral in solo/singleplayer');
+
+  // Active multiplayer session (!S.solo && peers.length > 0) with mp_tech ON: enabled & allowed
+  sandbox.ngonMP.S.solo = false;
+  for (const name of mpTechNames) {
+    const t = tech.tech.find((x) => x.name === name);
+    assert.equal(t.isModEnabled(), true, `Multiplayer with mp_tech ON exposes "${name}"`);
+    assert.equal(t.allowed(), true, `Multiplayer with mp_tech ON allows "${name}"`);
+  }
+  // Turning mp_tech OFF in multiplayer hides & disallows them again
+  NM.select('mp_tech', false, true);
+  NM.applySelection();
+  for (const name of mpTechNames) {
+    const t = tech.tech.find((x) => x.name === name);
+    assert.equal(t.isModEnabled(), false);
+    assert.equal(t.allowed(), false);
   }
 
-  // 4) After clicking Start (isExperimentSelection=false, isExperimentRun=true), modded weapons/fields/techs stay enabled
-  sandbox.build.isExperimentSelection = false;
-  sandbox.build.isExperimentRun = true;
-  for (const gun of moddedGuns) {
-    assert.equal(gun.isEnabled(), true, `Experiment Run must keep weapon "${gun.name}" enabled`);
-  }
-  for (const field of moddedFields) {
-    assert.equal(field.isEnabled(), true, `Experiment Run must keep field "${field.name}" enabled`);
-  }
-  const greatsword = tech.tech.find((x) => x && x.name === 'greatsword' && x.requires === 'sword');
-  assert.equal(greatsword.allowed(), true, 'Dedicated modded gun tech remains allowed during Experiment Run');
-
-  // 5) Reset flags cleanly and confirm modded weapons/fields return to disabled
-  sandbox.build.isExperimentSelection = false;
-  sandbox.build.isExperimentRun = false;
-  assert.equal(moddedGuns[0].isEnabled(), false);
-  assert.equal(moddedFields[0].isEnabled(), false);
+  // 4) js/index.js populateGrid skips !isModEnabled() techs and updateExperimentText guards null DOM cards
+  const indexJs = fs.readFileSync('js/index.js', 'utf8');
+  assert.match(indexJs, /if\s*\(tech\.tech\[i\]\.isModEnabled\s*&&\s*!tech\.tech\[i\]\.isModEnabled\(\)\)\s*continue/);
+  assert.match(indexJs, /const techID = document\.getElementById\("tech-" \+ i\)\s*\n\s*if \(!techID\) continue;/);
 });
 
+test('Goku class: 1.5x max & starting energy, Ki Ascension Super Saiyan -> Ultra Instinct transformations, max-energy tech frequency boost, 4 signature weapons, and mod gating', () => {
+  const env = createGameSandbox();
+  const { NM, sandbox, m, b, tech, input, mobsList, makeMockMob, stepFrame } = env;
+  NM.select('class_skins', true, true);
+  NM.applySelection();
+  const cs = m.classSystem;
 
+  // 1) Equip Goku: 1.5x maxEnergy & starting energy, 1.45x energy regen, +20% diff, Field 25 ("ki ascension")
+  cs.selectClass('goku');
+  assert.equal(cs.isGokuActive(), true);
+  assert.equal(m.fieldMode, 25);
+  assert.ok(Math.abs(cs.getMaxEnergyMult() - 1.5) < 1e-6);
+  assert.ok(m.maxEnergy >= 1.5, 'Goku has >= 1.5x max energy');
+  assert.ok(m.energy >= 1.5, 'Goku starts with 1.5x starting energy');
+  assert.ok(Math.abs(cs.getEnergyRegenMult() - 1.45) < 1e-6);
+  assert.ok(Math.abs(cs.getSpawnDifficultyMult() - 1.2) < 1e-6);
+  assert.ok(Math.abs(cs.getEnemyDamageDifficultyMult() - 1.2) < 1e-6);
 
+  // Max-energy techs get 3x frequency weighting for Goku
+  const overchargeTech = tech.tech.find((t) => t && t.name === 'overcharge');
+  assert.equal(cs.getGokuMaxEnergyTechFreqMult(overchargeTech), 3);
 
+  // 2) Holding Field ascends from Base -> SSJ1 cleanly using starting energy, and CANNOT reach SSJ2 or MUI from start
+  const gk = cs.getClassState('goku');
+  assert.equal(gk.tier, 0);
+  m.fieldUpgrades[25].effect();
+  input.field = true;
+  for (let i = 0; i < 80; i++) {
+    m.hold();
+    stepFrame(1);
+  }
+  assert.ok(gk.meter >= 0.2, 'Holding Field fills Ki Ascension meter to >= 0.20 (SSJ1)');
+  assert.equal(gk.tier, 1, 'Goku ascends to SSJ1 from starting energy');
+  assert.ok(m.energy > 0.2 && m.energy < 0.7, 'SSJ1 transformation consumes ~105 energy leaving partial bar');
+  assert.ok(cs.getDamageDealtMult() >= 1.15, 'SSJ1 boosts damage output');
+  assert.ok(cs.getSpeedMult() > 1.0, 'SSJ1 boosts movement speed');
+  assert.ok(cs.getFireRateMult() < 1.0, 'SSJ1 speeds up fire rate');
 
+  // Even after replenishing energy, starting maxEnergy (1.50) blocks SSJ2 and MUI
+  for (let i = 0; i < 180; i++) {
+    m.energy = m.maxEnergy;
+    m.hold();
+    stepFrame(1);
+  }
+  assert.equal(gk.tier, 1, 'Cannot reach SSJ2 or MUI at starting 1.50 maxEnergy');
 
+  // Raise maxEnergy via upgrades (2x overcharge + healMaxEnergyBonus -> >= 4.50) and invest energy/time to reach MUI
+  overchargeTech.effect();
+  overchargeTech.effect();
+  tech.healMaxEnergyBonus = (tech.healMaxEnergyBonus || 0) + 0.5;
+  m.setMaxEnergy(false);
+  assert.ok(m.maxEnergy >= 4.5, 'Max-energy upgrades unlock MUI threshold (>= 4.50)');
+  m.energy = m.maxEnergy;
+  for (let i = 0; i < 720; i++) {
+    m.energy = m.maxEnergy;
+    m.hold();
+    stepFrame(1);
+  }
+  assert.equal(gk.tier, 5, 'Holding through SSJ2 -> SSJ3 -> SSJ Blue -> MUI with sufficient maxEnergy reaches MUI (tier 5)');
+  assert.ok(cs.getDamageDealtMult() >= 1.7, 'MUI applies top tier damage multiplier');
 
+  // Ultra Instinct dodge hook fires deterministically when RNG rolls below 0.45
+  input.field = false;
+  m.hold();
+  const origRandom = Math.random;
+  Math.random = () => 0.1;
+  try {
+    const blocked = cs.onBeforeTakeDamage(0.2, true, null);
+    assert.equal(blocked, false, 'Ultra Instinct auto-dodges incoming damage');
+    assert.ok(gk.uiDodgeCd > 0, 'Ultra Instinct dodge enters brief cooldown');
+  } finally {
+    Math.random = origRandom;
+  }
 
+  // Crouch + Field powers down cleanly to Base
+  input.down = true;
+  input.field = true;
+  m.hold();
+  assert.equal(gk.tier, 0, 'Crouch + Field powers down to Base');
+  assert.equal(gk.meter, 0);
+  input.down = false;
+  input.field = false;
 
+  // 3) Unlock all 4 Goku exclusive weapons & verify primary + alt fires against live mobs
+  for (const wName of ['ki blast', 'kamehameha', 'instant transmission', 'spirit bomb']) {
+    assert.equal(b.giveGuns('random'), true);
+    assert.equal(b.guns.find((g) => g.name === wName).have, true);
+  }
+  assert.equal(b.giveGuns('random'), false, 'No standard weapons offered after unlocking all 4 Goku moves');
+
+  const foe = makeMockMob(220, 0, 22);
+  foe.health = 80;
+  foe.maxHealth = 80;
+  mobsList.push(foe);
+  m.energy = m.maxEnergy;
+  sandbox.simulation.mouseInGame = { x: 220, y: 0 };
+  m.angle = 0;
+
+  // Ki Blast primary & Right-click Homing Ki Volley
+  const kiGun = b.guns.find((g) => g.name === 'ki blast');
+  input.fire = true;
+  kiGun.do();
+  assert.ok(kiGun._s.bolts.length >= 1, 'Ki Blast spawns projectile');
+  input.fire = false;
+  kiGun.altFire(true);
+  assert.ok(kiGun._s.bolts.length >= 6, 'Ki Volley alt-fire spawns 5 homing orbs');
+  stepFrame(12);
+  assert.ok(foe.health < 80, 'Ki Blasts damage target mob');
+
+  // Instant Transmission blink + Empowered buff + Ki Decoy alt-fire
+  const itGun = b.guns.find((g) => g.name === 'instant transmission');
+  gk.itCd = 0;
+  gk.itDecoyCd = 0;
+  const foe2 = makeMockMob(360, 0, 24);
+  foe2.health = 90;
+  foe2.maxHealth = 90;
+  mobsList.push(foe2);
+  sandbox.simulation.mouseInGame = { x: 350, y: 0 };
+  input.fire = true;
+  itGun.do();
+  assert.ok(gk.empoweredT > 0, 'Instant Transmission grants empowered next-hit window');
+  assert.ok(foe2.health < 90, 'Instant Transmission arrival shockwave damages nearby mobs');
+  input.fire = false;
+  b.altFireCD = 0;
+  itGun.altFire(true);
+  assert.equal(itGun._s.decoys.length, 1, 'Instant Transmission alt-fire drops Ki Decoy');
+
+  // Kamehameha charge/release & Warp Kamehameha alt-fire
+  const kameGun = b.guns.find((g) => g.name === 'kamehameha');
+  gk.kameCd = 0;
+  gk.kameWarpCd = 0;
+  b.altFireCD = 0;
+  kameGun.altFire(true);
+  assert.ok(kameGun._s.beams.length >= 1, 'Warp Kamehameha fires compressed beam');
+
+  // Spirit Bomb charge/release & Super Spirit Bomb hurl alt-fire
+  const sbGun = b.guns.find((g) => g.name === 'spirit bomb');
+  gk.spiritCd = 0;
+  gk.spiritHurlCd = 0;
+  b.altFireCD = 0;
+  m.energy = m.maxEnergy;
+  sbGun.altFire(true);
+  assert.equal(sbGun._s.orbs.length, 1, 'Super Spirit Bomb alt-fire launches genki sphere');
+
+  // 4) Mod gating: disabling cls_goku hides field, all 4 weapons, and all 12 techs (even in Experiment Mode)
+  NM.byId.class_skins.cfg.cls_goku = false;
+  NM.applySelection();
+  sandbox.build.isExperimentSelection = true;
+  assert.equal(m.fieldUpgrades[25].isEnabled(), false, 'Ki Ascension hidden when cls_goku is OFF');
+  for (const wName of ['ki blast', 'kamehameha', 'instant transmission', 'spirit bomb']) {
+    assert.equal(b.guns.find((g) => g.name === wName).isEnabled(), false, `${wName} hidden when cls_goku is OFF`);
+  }
+  const kaiokenTech = tech.tech.find((t) => t && t.name === 'kaioken beam');
+  assert.equal(kaiokenTech.isModEnabled(), false, 'Goku tech hidden when cls_goku is OFF');
+  assert.equal(kaiokenTech.allowed(), false, 'Goku tech disallowed when cls_goku is OFF');
+  sandbox.build.isExperimentSelection = false;
+});

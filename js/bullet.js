@@ -418,8 +418,14 @@ const b = {
     droneOrbitUntil: 0,
     _skipNextSpend: false,
     isWeaponEnabled(id) {
-        if (typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) return true;
         return typeof window === "undefined" || !window.ngonMods || typeof window.ngonMods.isWeaponEnabled !== "function" || window.ngonMods.isWeaponEnabled(id);
+    },
+    isClassWeaponEnabled(classId, name) {
+        const cs = typeof m !== "undefined" ? m.classSystem : null;
+        if (cs && cs.isClassModEnabled && !cs.isClassModEnabled(classId)) return false;
+        if (typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) return true;
+        if (classId === "gojo") return !!(cs && cs.hasGojoAbilityAccess && cs.hasGojoAbilityAccess(name));
+        return !!(cs && cs.hasClassAbilityAccess && cs.hasClassAbilityAccess(name));
     },
     hasGunTech(gunName, techName) {
         if (typeof tech === "undefined" || !Array.isArray(tech.tech)) return false;
@@ -1496,6 +1502,7 @@ const b = {
         if (tech.isGrabFireRate && m.ledgeCoyote !== 0) b.fireCDscale *= 0.25
         if (tech.isFireRateForGuns) b.fireCDscale *= 1 / (1 + 0.3 * Math.max(0, b.inventory.length)) //CDscale = 1 / (1 + (0.3 * count)); // Math.pow(0.76923, Math.max(0, b.inventory.length - 1))
         if (tech.isFireMoveLock) b.fireCDscale *= 0.33
+        if (typeof m !== "undefined" && m.classSystem && typeof m.classSystem.getFireRateMult === "function") b.fireCDscale *= m.classSystem.getFireRateMult();
     },
     fireAttributes(dir, rotate = true) {
         if (rotate) {
@@ -17048,10 +17055,7 @@ const b = {
             name: "reversal red",
             isNativeModGun: true,
             isGojoAbility: true,
-            isEnabled() {
-                return !!((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) ||
-                    (typeof m !== "undefined" && m.classSystem && m.classSystem.hasGojoAbilityAccess && m.classSystem.hasGojoAbilityAccess("reversal red")));
-            },
+            isEnabled() { return b.isClassWeaponEnabled("gojo", this.name); },
             description: "cursed technique reversal: <strong>red</strong> — hold to charge at your fingertip (<strong>1x–1.8x</strong> over <strong>2.5s</strong>)<br><strong>right-click</strong>: remote-detonate active orbs or fire a <strong>triple-pulse repulsion blast</strong>",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -17416,10 +17420,7 @@ const b = {
             name: "blue",
             isNativeModGun: true,
             isGojoAbility: true,
-            isEnabled() {
-                return !!((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) ||
-                    (typeof m !== "undefined" && m.classSystem && m.classSystem.hasGojoAbilityAccess && m.classSystem.hasGojoAbilityAccess("blue")));
-            },
+            isEnabled() { return b.isClassWeaponEnabled("gojo", this.name); },
             description: "cursed technique lapse: <strong>blue</strong> — point upward to launch a singularity from your hand toward your cursor (<strong>ignores walls</strong>)<br><strong>right-click</strong>: <strong>azure collapse</strong> — high-impact gravitational crush at cursor",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -17810,10 +17811,7 @@ const b = {
             name: "hollow purple",
             isNativeModGun: true,
             isGojoAbility: true,
-            isEnabled() {
-                return !!((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) ||
-                    (typeof m !== "undefined" && m.classSystem && m.classSystem.hasGojoAbilityAccess && m.classSystem.hasGojoAbilityAccess("hollow purple")));
-            },
+            isEnabled() { return b.isClassWeaponEnabled("gojo", this.name); },
             description: "imaginary technique: <strong>hollow purple</strong> — <strong>1.25s</strong> charge merging red &amp; blue into an erasing void sphere<br><strong>right-click</strong>: <strong>hollow nuke</strong> — raise both hands to conjure an overhead purple sphere that crashes onto your cursor",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -18209,10 +18207,7 @@ const b = {
             name: "unlimited void",
             isNativeModGun: true,
             isGojoAbility: true,
-            isEnabled() {
-                return !!((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) ||
-                    (typeof m !== "undefined" && m.classSystem && m.classSystem.hasGojoAbilityAccess && m.classSystem.hasGojoAbilityAccess("unlimited void")));
-            },
+            isEnabled() { return b.isClassWeaponEnabled("gojo", this.name); },
             description: "domain expansion: <strong>unlimited void</strong> — immerses the arena in boundless information for <strong>9s</strong><br><strong>right-click</strong>: 0.2s localized <strong>sensory overload shatter</strong> at cursor (5s alt CD)",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -18340,9 +18335,7 @@ const b = {
             name: "straw doll",
             isNativeModGun: true,
             isCursedTechnique: true,
-            isEnabled() {
-                return (typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || b.isWeaponEnabled(this.name);
-            },
+            isEnabled() { return b.isWeaponEnabled(this.name); },
             description: "cursed technique: <strong>straw doll</strong> — hammer cursed nails that pin into enemies and walls<br><strong>right-click</strong>: trigger <strong>hairpin</strong> &amp; <strong>resonance</strong> — erupt spatial barbed spikes from every pinned nail and strike your straw effigy",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -18689,9 +18682,7 @@ const b = {
             name: "divergent fist",
             isNativeModGun: true,
             isCursedTechnique: true,
-            isEnabled() {
-                return (typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || b.isWeaponEnabled(this.name);
-            },
+            isEnabled() { return b.isWeaponEnabled(this.name); },
             description: "cursed strike: <strong>divergent fist</strong> — first hit projects <strong>blue cursed energy</strong> for extended melee reach<br><strong>right-click</strong>: trigger the <strong>second cursed impact</strong> after a hit — time it right as the <strong>bright spark cue</strong> flashes on the 1st hit for a red-and-black <strong>Black Flash</strong>",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -19134,9 +19125,7 @@ const b = {
             name: "piercing blood",
             isNativeModGun: true,
             isCursedTechnique: true,
-            isEnabled() {
-                return (typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || b.isWeaponEnabled(this.name);
-            },
+            isEnabled() { return b.isWeaponEnabled(this.name); },
             description: "blood manipulation: <strong>piercing blood</strong> — hold to compress blood at your palms; release a supersonic crimson beam<br><strong>right-click</strong>: activate <strong>flowing red scale</strong> — crimson blood-circuit overdrive boosting movement speed, Convergence speed, and firing twin blood needles",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -19397,9 +19386,7 @@ const b = {
             name: "cursed speech",
             isNativeModGun: true,
             isCursedTechnique: true,
-            isEnabled() {
-                return (typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || b.isWeaponEnabled(this.name);
-            },
+            isEnabled() { return b.isWeaponEnabled(this.name); },
             description: "inherited technique: <strong>cursed speech</strong> — command <strong>\"don't move\"</strong> to freeze enemies completely in place while shaking uncontrollably<br><strong>right-click</strong>: command <strong>\"blast away\"</strong> to hurl enemies backward with crushing wall-impact force",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -19674,9 +19661,7 @@ const b = {
             name: "boogie woogie",
             isNativeModGun: true,
             isCursedTechnique: true,
-            isEnabled() {
-                return (typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || b.isWeaponEnabled(this.name);
-            },
+            isEnabled() { return b.isWeaponEnabled(this.name); },
             description: "cursed technique: <strong>boogie woogie</strong> — clap your hands to <strong>swap places</strong> with the aimed enemy, block, or cursed debris stone<br><strong>right-click</strong>: infuse &amp; hurl <strong>cursed debris stones</strong> — or swap a targeted foe directly onto debris or another enemy",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -20044,10 +20029,7 @@ const b = {
             name: "normal punch",
             isNativeModGun: true,
             classAbilityId: "saitama",
-            isEnabled() {
-                return !!((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) ||
-                    (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("normal punch")));
-            },
+            isEnabled() { return b.isClassWeaponEnabled(this.classAbilityId, this.name); },
             description: "saitama: short-range <strong>casual punch</strong> — wind-up and blast enemies with a hard knockback shockwave",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -20227,10 +20209,7 @@ const b = {
             name: "consecutive normal punches",
             isNativeModGun: true,
             classAbilityId: "saitama",
-            isEnabled() {
-                return !!((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) ||
-                    (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("consecutive normal punches")));
-            },
+            isEnabled() { return b.isClassWeaponEnabled(this.classAbilityId, this.name); },
             description: "saitama: hold click to lock in place and unleash a <strong>blurred flurry of fists</strong> in a cone while draining energy",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -20394,10 +20373,7 @@ const b = {
             name: "serious punch",
             isNativeModGun: true,
             classAbilityId: "saitama",
-            isEnabled() {
-                return !!((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) ||
-                    (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("serious punch")));
-            },
+            isEnabled() { return b.isClassWeaponEnabled(this.classAbilityId, this.name); },
             description: "saitama: long <strong>wind-up</strong> dims the arena before firing a colossal piercing <strong>shockwave beam</strong> (40s CD)",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -20522,10 +20498,7 @@ const b = {
             name: "serious sneeze",
             isNativeModGun: true,
             classAbilityId: "saitama",
-            isEnabled() {
-                return !!((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) ||
-                    (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("serious sneeze")));
-            },
+            isEnabled() { return b.isClassWeaponEnabled(this.classAbilityId, this.name); },
             description: "saitama final: unleash an intense radial <strong>ACHOO!!</strong> blast around you that shatters nearby blocks &amp; launches enemies away with zero damage (75s CD)",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -20668,10 +20641,7 @@ const b = {
             name: "pachinko ball",
             isNativeModGun: true,
             classAbilityId: "hakari",
-            isEnabled() {
-                return !!((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) ||
-                    (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("pachinko ball")));
-            },
+            isEnabled() { return b.isClassWeaponEnabled(this.classAbilityId, this.name); },
             description: "hakari: flick a steel <strong>pachinko ball</strong> that ricochets between walls &amp; mobs, growing stronger on every bounce",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -20837,10 +20807,7 @@ const b = {
             name: "slot spin",
             isNativeModGun: true,
             classAbilityId: "hakari",
-            isEnabled() {
-                return !!((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) ||
-                    (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("slot spin")));
-            },
+            isEnabled() { return b.isClassWeaponEnabled(this.classAbilityId, this.name); },
             description: "hakari: spin 3 pachinko reels — pairs grant buffs &amp; bursts, 3-of-a-kind deals huge effects, <strong>rainbow</strong> hits Jackpot",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -20985,10 +20952,7 @@ const b = {
             name: "riichi reach",
             isNativeModGun: true,
             classAbilityId: "hakari",
-            isEnabled() {
-                return !!((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) ||
-                    (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("riichi reach")));
-            },
+            isEnabled() { return b.isClassWeaponEnabled(this.classAbilityId, this.name); },
             description: "hakari: reveal a matching <strong>Reach</strong> state for 10s — boosts all abilities &amp; multiplies <strong>Jackpot odds</strong>",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -21097,10 +21061,7 @@ const b = {
             name: "idle death gamble",
             isNativeModGun: true,
             classAbilityId: "hakari",
-            isEnabled() {
-                return !!((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) ||
-                    (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("idle death gamble")));
-            },
+            isEnabled() { return b.isClassWeaponEnabled(this.classAbilityId, this.name); },
             description: "hakari final: open a <strong>pachinko domain</strong> &amp; spin for <strong>Jackpot</strong> (4m11s unlimited energy + rapid auto-heal, 2m CD)",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -21193,10 +21154,7 @@ const b = {
             name: "knight's gambit",
             isNativeModGun: true,
             classAbilityId: "magnus",
-            isEnabled() {
-                return !!((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) ||
-                    (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("knight's gambit")));
-            },
+            isEnabled() { return b.isClassWeaponEnabled(this.classAbilityId, this.name); },
             description: "magnus: flick a player-sized hopping <strong>Knight</strong> in an L-shaped path — deals bonus slam damage at the corner",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -21380,10 +21338,7 @@ const b = {
             name: "baby magnus gambit",
             isNativeModGun: true,
             classAbilityId: "magnus",
-            isEnabled() {
-                return !!((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) ||
-                    (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("baby magnus gambit")));
-            },
+            isEnabled() { return b.isClassWeaponEnabled(this.classAbilityId, this.name); },
             description: "magnus final: sacrifice a little HP &amp; energy for a <strong>Grandmaster Ascent</strong> into a colossal golden shockwave slam (2m CD)",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -21568,10 +21523,7 @@ const b = {
             name: "bishop's diagonal",
             isNativeModGun: true,
             classAbilityId: "magnus",
-            isEnabled() {
-                return !!((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) ||
-                    (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("bishop's diagonal")));
-            },
+            isEnabled() { return b.isClassWeaponEnabled(this.classAbilityId, this.name); },
             description: "magnus: project a piercing <strong>diagonal beam</strong> that reflects cleanly off a wall once",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -21721,10 +21673,7 @@ const b = {
             name: "rook's castle",
             isNativeModGun: true,
             classAbilityId: "magnus",
-            isEnabled() {
-                return !!((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) ||
-                    (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("rook's castle")));
-            },
+            isEnabled() { return b.isClassWeaponEnabled(this.classAbilityId, this.name); },
             description: "magnus: summon a towering <strong>Rook</strong> barricade that blocks projectiles, then unleashes a row &amp; column cross-burst",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -21881,10 +21830,7 @@ const b = {
             name: "checkmate",
             isNativeModGun: true,
             classAbilityId: "magnus",
-            isEnabled() {
-                return !!((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) ||
-                    (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("checkmate")));
-            },
+            isEnabled() { return b.isClassWeaponEnabled(this.classAbilityId, this.name); },
             description: "magnus: tap the chess clock &amp; topple the <strong>King</strong> on the highest-threat foe (~38s CD)",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -22057,10 +22003,7 @@ const b = {
             name: "cannon",
             isNativeModGun: true,
             classAbilityId: "tank",
-            isEnabled() {
-                return !!((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) ||
-                    (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("cannon")));
-            },
+            isEnabled() { return b.isClassWeaponEnabled(this.classAbilityId, this.name); },
             description: "tank: fires heavy explosive armor-piercing shells from your morphed turret — <strong>requires Transform</strong>",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -22209,10 +22152,7 @@ const b = {
             name: "treads",
             isNativeModGun: true,
             classAbilityId: "tank",
-            isEnabled() {
-                return !!((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) ||
-                    (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("treads")));
-            },
+            isEnabled() { return b.isClassWeaponEnabled(this.classAbilityId, this.name); },
             description: "tank: rev armored <strong>caterpillar treads</strong> into an unstoppable ram-dash that tramples mobs cleanly",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -22319,10 +22259,7 @@ const b = {
             name: "barrage",
             isNativeModGun: true,
             classAbilityId: "tank",
-            isEnabled() {
-                return !!((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) ||
-                    (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("barrage")));
-            },
+            isEnabled() { return b.isClassWeaponEnabled(this.classAbilityId, this.name); },
             description: "tank: plant treads and launch a saturating <strong>arcing rocket &amp; mortar salvo</strong> toward cursor",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -22446,10 +22383,7 @@ const b = {
             name: "siege mode",
             isNativeModGun: true,
             classAbilityId: "tank",
-            isEnabled() {
-                return !!((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) ||
-                    (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("siege mode")));
-            },
+            isEnabled() { return b.isClassWeaponEnabled(this.classAbilityId, this.name); },
             description: "tank final: hyper-morph chassis into <strong>Siege Overdrive</strong> for 6s — +85% DMG, 2x fire rate &amp; raining artillery (2m CD)",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -22537,10 +22471,7 @@ const b = {
             name: "stop distracting me!",
             isNativeModGun: true,
             classAbilityId: "jayden",
-            isEnabled() {
-                return !!((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) ||
-                    (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("stop distracting me!")));
-            },
+            isEnabled() { return b.isClassWeaponEnabled(this.classAbilityId, this.name); },
             description: "jayden: deploy a straight-charging <strong>pawn</strong> strictly left or right — captures enemies <strong>ahead &amp; diagonally in front</strong>, promoting into a Queen<br><strong>right-click</strong>: <strong>Megaphone Gavel Slam</strong> — cone shockwave knocking enemies back, stunning them &amp; clearing distractions",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -22749,10 +22680,7 @@ const b = {
             name: "you should watch the sindarov vs gukesh game!",
             isNativeModGun: true,
             classAbilityId: "jayden",
-            isEnabled() {
-                return !!((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) ||
-                    (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("you should watch the sindarov vs gukesh game!")));
-            },
+            isEnabled() { return b.isClassWeaponEnabled(this.classAbilityId, this.name); },
             description: "jayden: deploy a glowing laptop streaming <strong>Sindarov vs. Gukesh</strong> — nearby enemies stop attacking to watch! <br><strong>right-click</strong>: trigger a <strong>Hype Watch Party</strong> shockwave pulse around the stream",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -22952,10 +22880,7 @@ const b = {
             name: "stalemate",
             isNativeModGun: true,
             classAbilityId: "jayden",
-            isEnabled() {
-                return !!((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) ||
-                    (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("stalemate")));
-            },
+            isEnabled() { return b.isClassWeaponEnabled(this.classAbilityId, this.name); },
             description: "jayden: force a <strong>Stalemate Draw</strong> — grants 3s immunity, erases bullets &amp; summons 6 orbiting pawns<br><strong>right-click</strong>: unleash an <strong>Outward Pawn Volley</strong> + radial bullet clear",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -23083,10 +23008,7 @@ const b = {
             name: "free will is a illusion",
             isNativeModGun: true,
             classAbilityId: "jayden",
-            isEnabled() {
-                return !!((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) ||
-                    (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("free will is a illusion")));
-            },
+            isEnabled() { return b.isClassWeaponEnabled(this.classAbilityId, this.name); },
             description: "jayden: hijack the nearest enemy's <strong>free will</strong>, turning them into an allied puppet that fights for you<br><strong>right-click</strong>: <strong>Command Surge</strong> — rally active puppets toward cursor &amp; trigger psychic shockwaves",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -23259,10 +23181,7 @@ const b = {
             name: "i hate chess",
             isNativeModGun: true,
             classAbilityId: "jayden",
-            isEnabled() {
-                return !!((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) ||
-                    (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("i hate chess")));
-            },
+            isEnabled() { return b.isClassWeaponEnabled(this.classAbilityId, this.name); },
             description: "jayden final: lose your patience and unleash <strong>The Bobby Fischer Horde</strong> — stampedes of giant hopping chess pieces for 10s (2m CD)<br><strong>right-click</strong>: <strong>Table Flip Shockwave</strong> — scatter shattered desk tiles forward, launching enemies &amp; erasing bullets",
             descriptionFunction() { return this.description; },
             ammo: Infinity,
@@ -23402,6 +23321,803 @@ const b = {
                     ctx.lineWidth = 1.6;
                     ctx.fillRect(-10, -10, 20, 20);
                     ctx.strokeRect(-10, -10, 20, 20);
+                    ctx.restore();
+                }
+            },
+        },
+        { //73: ki blast (Goku Starter)
+            name: "ki blast",
+            isNativeModGun: true,
+            classAbilityId: "goku",
+            isEnabled() { return b.isClassWeaponEnabled(this.classAbilityId, this.name); },
+            description: "goku: hurl fast golden <strong>ki blasts</strong> toward your cursor with your form's energy<br><strong>right-click</strong>: <strong>Homing Ki Volley</strong> — unleash 5 spiraling ki orbs that lock onto nearby enemies",
+            descriptionFunction() { return this.description; },
+            ammo: Infinity,
+            defaultAmmoPack: Infinity,
+            ammoPack: Infinity,
+            count: 0,
+            have: false,
+            _s: { bolts: [], flashes: [] },
+            onAmmoReset() { this.ammo = Infinity; },
+            onClear() { this._s.bolts.length = 0; this._s.flashes.length = 0; },
+            fire() {},
+            altFire(justPressed) {
+                if (!justPressed) return;
+                const cs = typeof m !== "undefined" ? m.classSystem : null;
+                if (!cs || !cs.hasClassAbilityAccess("ki blast")) return;
+                const gk = cs.getClassState("goku");
+                const cfg = cs.GOKU_CONFIG.kiBlast;
+                const cycNow = m.cycle || 0;
+                if (!gk || b.altFireCD > cycNow || gk.volleyCd > 0) return;
+                if (!cs.isUnlimitedEnergyActive() && m.energy < cfg.volleyEnergyCost) return;
+                m.spendEnergy(cfg.volleyEnergyCost);
+                const hasTwin = b.hasGunTech("ki blast", "twin ki volley");
+                const hasHyper = b.hasGunTech("ki blast", "hyper barrage");
+                const fireScale = Math.max(0.45, Math.min(1.5, b.fireCDscale || 1));
+                gk.volleyCd = Math.max(12, Math.round(cfg.volleyCooldownFrames * (hasHyper ? 0.72 : 1) * fireScale));
+                b.altFireCD = cycNow + 14;
+                const aim = Number.isFinite(m.angle) ? m.angle : 0;
+                const tierObj = cs.getGokuTierObj();
+                cs.triggerWeaponActionPose?.("ki blast", true, { angle: aim, accent: tierObj.accent });
+                const total = cfg.volleyCount + (hasTwin ? 2 : 0);
+                for (let k = 0; k < total; k++) {
+                    const spread = (k - (total - 1) * 0.5) * 0.24;
+                    const ang = aim + spread;
+                    const spd = (cfg.speed * 0.84) * (hasHyper ? 1.25 : 1);
+                    this._s.bolts.push({
+                        x: m.pos.x + Math.cos(aim) * 26,
+                        y: m.pos.y + Math.sin(aim) * 26,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd,
+                        r: 10.5,
+                        dmg: cfg.damage * 0.92,
+                        color: tierObj.accent || "#facc15",
+                        homing: 0.14,
+                        isVolley: true,
+                        life: 96,
+                    });
+                }
+                cs.playPachinkoChime("ball");
+            },
+            do() {
+                const cs = typeof m !== "undefined" ? m.classSystem : null;
+                if (!cs || !cs.hasClassAbilityAccess("ki blast")) return;
+                const gk = cs.getClassState("goku");
+                const cfg = cs.GOKU_CONFIG.kiBlast;
+                const want = !!(input.fire && !simulation.paused && !simulation.isChoosing && (!input.field || m.fieldFire));
+                if (!gk || !want || gk.blastCd > 0) return;
+                if (!cs.isUnlimitedEnergyActive() && m.energy < cfg.energyCost) return;
+                m.spendEnergy(cfg.energyCost);
+                const hasTwin = b.hasGunTech("ki blast", "twin ki volley");
+                const hasHyper = b.hasGunTech("ki blast", "hyper barrage");
+                const fireScale = Math.max(0.45, Math.min(1.5, b.fireCDscale || 1));
+                gk.blastCd = Math.max(3, Math.round(cfg.cooldownFrames * (hasHyper ? 0.62 : 1) * fireScale));
+                gk.blastHandSign = -gk.blastHandSign;
+                const aim = Number.isFinite(m.angle) ? m.angle : 0;
+                const tierObj = cs.getGokuTierObj();
+                cs.triggerWeaponActionPose?.("ki blast", false, { angle: aim, accent: tierObj.accent });
+                const spd = cfg.speed * (hasHyper ? 1.25 : 1) * (typeof m.bulletSpeed === "number" ? Math.max(0.85, m.bulletSpeed) : 1);
+                const count = hasTwin ? 2 : 1;
+                for (let c = 0; c < count; c++) {
+                    const ang = aim + (hasTwin ? (c === 0 ? -0.055 : 0.055) : (Math.random() - 0.5) * 0.04);
+                    const perp = (c === 0 ? -1 : 1) * (hasTwin ? 7 : 0);
+                    this._s.bolts.push({
+                        x: m.pos.x + Math.cos(aim) * 28 - Math.sin(aim) * perp,
+                        y: m.pos.y + Math.sin(aim) * 28 + Math.cos(aim) * perp,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd,
+                        r: 8.5,
+                        dmg: cfg.damage * (hasTwin ? 0.72 : 1),
+                        color: tierObj.accent || "#facc15",
+                        homing: hasHyper ? 0.055 : 0,
+                        isVolley: false,
+                        life: 72,
+                    });
+                }
+                m.fireCDcycle = m.cycle + gk.blastCd;
+            },
+            tickDraw(isPaused) {
+                const S = this._s;
+                const cs = typeof m !== "undefined" ? m.classSystem : null;
+                const hasSiphon = b.hasGunTech("ki blast", "ki siphon");
+                if (!isPaused) {
+                    for (let i = S.bolts.length - 1; i >= 0; i--) {
+                        const bt = S.bolts[i];
+                        bt.life--;
+                        if (bt.homing > 0 && typeof mob !== "undefined" && Array.isArray(mob)) {
+                            let near = null;
+                            let bestD = bt.isVolley ? 640 : 420;
+                            for (let j = 0; j < mob.length; j++) {
+                                const mb = mob[j];
+                                if (!mb || !mb.alive || mb.isMobBullet || !mb.position) continue;
+                                const d = Math.hypot(mb.position.x - bt.x, mb.position.y - bt.y);
+                                if (d < bestD) { bestD = d; near = mb; }
+                            }
+                            if (near) {
+                                const spd = Math.hypot(bt.vx, bt.vy) || 22;
+                                const ta = Math.atan2(near.position.y - bt.y, near.position.x - bt.x);
+                                const ca = Math.atan2(bt.vy, bt.vx);
+                                const diff = Math.atan2(Math.sin(ta - ca), Math.cos(ta - ca));
+                                const na = ca + Math.max(-bt.homing, Math.min(bt.homing, diff));
+                                bt.vx = Math.cos(na) * spd;
+                                bt.vy = Math.sin(na) * spd;
+                            }
+                        }
+                        bt.x += bt.vx;
+                        bt.y += bt.vy;
+                        let hit = false;
+                        if (typeof mob !== "undefined" && Array.isArray(mob)) {
+                            for (let j = 0; j < mob.length; j++) {
+                                const mb = mob[j];
+                                if (!mb || !mb.alive || mb.isMobBullet || !mb.position) continue;
+                                if (Math.hypot(mb.position.x - bt.x, mb.position.y - bt.y) <= bt.r + (mb.radius || 18)) {
+                                    b.hitMob(mb, bt.dmg, { x: bt.vx * 0.45, y: bt.vy * 0.45 }, { flashColor: bt.color });
+                                    if (hasSiphon && typeof m !== "undefined") {
+                                        const gain = bt.isVolley ? 0.025 : 0.012;
+                                        m.energy = Math.min(m.maxEnergy || 1.5, (m.energy || 0) + gain);
+                                    }
+                                    hit = true;
+                                    break;
+                                }
+                            }
+                        }
+                        const hitWall = b.isWall(bt.x, bt.y);
+                        if (hitWall && typeof destructibleTerrain !== "undefined") {
+                            destructibleTerrain.breakWall({ x: bt.x, y: bt.y }, 18, 1.4, "energy");
+                        }
+                        if (hit || hitWall || bt.life <= 0) {
+                            S.flashes.push({ x: bt.x, y: bt.y, r: hit ? 24 : 15, t: 8, maxT: 8, color: bt.color });
+                            S.bolts.splice(i, 1);
+                        }
+                    }
+                    for (let i = S.flashes.length - 1; i >= 0; i--) {
+                        if (--S.flashes[i].t <= 0) S.flashes.splice(i, 1);
+                    }
+                }
+                if (typeof ctx === "undefined") return;
+                for (const bt of S.bolts) {
+                    const ang = Math.atan2(bt.vy, bt.vx);
+                    ctx.save();
+                    ctx.translate(bt.x, bt.y);
+                    ctx.rotate(ang);
+                    ctx.fillStyle = bt.color;
+                    ctx.globalAlpha = 0.36;
+                    ctx.beginPath();
+                    ctx.ellipse(-8, 0, bt.r * 1.9, bt.r * 0.85, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.globalAlpha = 0.96;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, bt.r, 0, Math.PI * 2);
+                    ctx.fillStyle = "#fffbeb";
+                    ctx.fill();
+                    ctx.strokeStyle = bt.color;
+                    ctx.lineWidth = 2.4;
+                    ctx.stroke();
+                    ctx.restore();
+                }
+                for (const fl of S.flashes) {
+                    const p = 1 - fl.t / Math.max(1, fl.maxT);
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(fl.x, fl.y, fl.r * (0.4 + p * 0.8), 0, Math.PI * 2);
+                    ctx.strokeStyle = fl.color;
+                    ctx.globalAlpha = 1 - p;
+                    ctx.lineWidth = 3 * (1 - p) + 1;
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            },
+        },
+        { //74: kamehameha (Goku 1st Orb)
+            name: "kamehameha",
+            isNativeModGun: true,
+            classAbilityId: "goku",
+            isEnabled() { return b.isClassWeaponEnabled(this.classAbilityId, this.name); },
+            description: "goku: hold fire to charge a cupped <strong>Kamehameha</strong> wave, then release to fire a piercing energy beam that carves walls &amp; sweeps enemies<br><strong>right-click</strong>: <strong>Warp Kamehameha</strong> — blink near your cursor and blast an instant compressed beam",
+            descriptionFunction() { return this.description; },
+            ammo: Infinity,
+            defaultAmmoPack: Infinity,
+            ammoPack: Infinity,
+            count: 0,
+            have: false,
+            _s: { beams: [], chargeFrames: 0 },
+            onAmmoReset() { this.ammo = Infinity; },
+            onClear() {
+                this._s.beams.length = 0;
+                this._s.chargeFrames = 0;
+                const gk = typeof m !== "undefined" && m.classSystem?.getClassState?.("goku");
+                if (gk) { gk.kameCharging = false; gk.kameCharge = 0; gk.kameBeamT = 0; }
+            },
+            fire() {},
+            _spawnBeam(originX, originY, aim, ratio, { isWarp = false, durFrames = 24 } = {}) {
+                const cs = typeof m !== "undefined" ? m.classSystem : null;
+                if (!cs) return;
+                const gk = cs.getClassState("goku");
+                const cfg = cs.GOKU_CONFIG.kamehameha;
+                const hasSuper = b.hasGunTech("kamehameha", "super kamehameha");
+                const hasFather = b.hasGunTech("kamehameha", "father-son focus");
+                const hasKaio = b.hasGunTech("kamehameha", "kaioken beam");
+                const r = Math.max(0, Math.min(1, ratio));
+                let width = (cfg.baseWidth + (cfg.maxWidth - cfg.baseWidth) * r) * (hasSuper ? 1.35 : 1) * (isWarp ? 0.9 : 1);
+                let totalDmg = (cfg.baseDamage + (cfg.maxDamage - cfg.baseDamage) * r) * (isWarp ? 0.88 : 1);
+                if (hasSuper) totalDmg *= 1.35;
+                if (hasFather && (input.field || (typeof player !== "undefined" && player.velocity && Math.hypot(player.velocity.x, player.velocity.y) > 1.2))) {
+                    totalDmg *= 1.3;
+                }
+                if (hasKaio && typeof m !== "undefined") {
+                    const bonusMax = Math.max(0, (m.maxEnergy || 1.5) - 1);
+                    totalDmg *= 1 + Math.min(0.65, bonusMax * 0.25);
+                }
+                const range = cfg.beamRange * (hasSuper ? 1.18 : 1);
+                let endPt = { x: originX + Math.cos(aim) * range, y: originY + Math.sin(aim) * range };
+                if (typeof destructibleTerrain !== "undefined") {
+                    destructibleTerrain.damageSegment({ x: originX, y: originY }, endPt, width * 0.55, totalDmg * 0.55, { type: "energy" });
+                }
+                if (!hasSuper && typeof vertexCollision === "function" && typeof map !== "undefined") {
+                    const hit = vertexCollision({ x: originX, y: originY }, endPt, [map]);
+                    if (hit && hit.dist2 < Infinity) endPt = { x: hit.x, y: hit.y };
+                }
+                this._s.beams.push({
+                    x1: originX,
+                    y1: originY,
+                    x2: endPt.x,
+                    y2: endPt.y,
+                    aim,
+                    width,
+                    tickDmg: totalDmg / Math.max(4, durFrames / 3),
+                    pierceShield: hasSuper && r >= 0.85,
+                    t: durFrames,
+                    maxT: durFrames,
+                });
+                if (gk) gk.kameBeamT = hasFather ? 0 : durFrames;
+                cs.triggerWeaponActionPose?.("kamehameha", isWarp, { angle: aim, timer: durFrames, accent: "#38bdf8" });
+                cs.playPachinkoChime("beam");
+            },
+            altFire(justPressed) {
+                if (!justPressed) return;
+                const cs = typeof m !== "undefined" ? m.classSystem : null;
+                if (!cs || !cs.hasClassAbilityAccess("kamehameha")) return;
+                const gk = cs.getClassState("goku");
+                const cfg = cs.GOKU_CONFIG.kamehameha;
+                const cycNow = m.cycle || 0;
+                if (!gk || b.altFireCD > cycNow || gk.kameWarpCd > 0) return;
+                if (!cs.isUnlimitedEnergyActive() && m.energy < cfg.warpEnergyCost) return;
+                m.spendEnergy(cfg.warpEnergyCost);
+                const fireScale = Math.max(0.45, Math.min(1.5, b.fireCDscale || 1));
+                gk.kameWarpCd = Math.max(24, Math.round(cfg.warpCooldownFrames * fireScale));
+                b.altFireCD = cycNow + 20;
+
+                const mi = (typeof simulation !== "undefined" && simulation.mouseInGame) ? simulation.mouseInGame : { x: m.pos.x + Math.cos(m.angle || 0) * 260, y: m.pos.y + Math.sin(m.angle || 0) * 260 };
+                const dx0 = mi.x - m.pos.x, dy0 = mi.y - m.pos.y;
+                const d0 = Math.hypot(dx0, dy0) || 1;
+                const reach = Math.min(360, d0 * 0.72);
+                const dest = { x: m.pos.x + (dx0 / d0) * reach, y: m.pos.y + (dy0 / d0) * reach };
+                let safeDest = dest;
+                if (typeof vertexCollision === "function" && typeof map !== "undefined") {
+                    const hit = vertexCollision(m.pos, dest, [map]);
+                    if (hit && hit.dist2 < Infinity) {
+                        const hd = Math.hypot(hit.x - m.pos.x, hit.y - m.pos.y);
+                        const safeD = Math.max(0, hd - 34);
+                        safeDest = { x: m.pos.x + (dx0 / d0) * safeD, y: m.pos.y + (dy0 / d0) * safeD };
+                    }
+                }
+                gk.afterimages.push({ x: m.pos.x, y: m.pos.y, t: 20, maxT: 20, color: "#38bdf8" });
+                if (typeof player !== "undefined" && typeof Matter !== "undefined" && Matter.Body) {
+                    Matter.Body.setPosition(player, safeDest);
+                    Matter.Body.setVelocity(player, { x: 0, y: 0 });
+                    m.pos.x = safeDest.x;
+                    m.pos.y = safeDest.y;
+                }
+                const beamAim = Math.atan2(mi.y - m.pos.y, mi.x - m.pos.x);
+                this._spawnBeam(m.pos.x + Math.cos(beamAim) * 24, m.pos.y + Math.sin(beamAim) * 24, beamAim, 0.7, { isWarp: true, durFrames: 20 });
+                cs.floatingLabel?.({ x: m.pos.x, y: m.pos.y - 38 }, "WARP KAMEHAMEHA!", "rgba(56, 189, 248,", 24);
+            },
+            do() {
+                const cs = typeof m !== "undefined" ? m.classSystem : null;
+                if (!cs || !cs.hasClassAbilityAccess("kamehameha")) return;
+                const gk = cs.getClassState("goku");
+                const cfg = cs.GOKU_CONFIG.kamehameha;
+                const S = this._s;
+                const want = !!(input.fire && !simulation.paused && !simulation.isChoosing && (!input.field || m.fieldFire));
+                const hasKaio = b.hasGunTech("kamehameha", "kaioken beam");
+                const fireScale = Math.max(0.45, Math.min(1.5, b.fireCDscale || 1));
+                const maxFrames = Math.max(24, Math.round(cfg.maxChargeFrames * (hasKaio ? 0.72 : 1) * fireScale));
+                if (want && !gk.kameCharging && gk.kameCd <= 0 && gk.kameBeamT <= 0 && (cs.isUnlimitedEnergyActive() || m.energy >= cfg.releaseEnergyCost)) {
+                    gk.kameCharging = true;
+                    S.chargeFrames = 0;
+                    gk.kameCharge = 0;
+                }
+                if (gk.kameCharging) {
+                    if (want && S.chargeFrames < maxFrames && (cs.isUnlimitedEnergyActive() || m.energy > cfg.energyPerFrame)) {
+                        S.chargeFrames++;
+                        gk.kameCharge = Math.min(1, S.chargeFrames / maxFrames);
+                        if (!cs.isUnlimitedEnergyActive()) m.spendEnergy(cfg.energyPerFrame);
+                    } else {
+                        const ratio = gk.kameCharge;
+                        gk.kameCharging = false;
+                        gk.kameCharge = 0;
+                        S.chargeFrames = 0;
+                        if (cs.isUnlimitedEnergyActive() || m.energy >= cfg.releaseEnergyCost * 0.4) {
+                            if (!cs.isUnlimitedEnergyActive()) m.spendEnergy(cfg.releaseEnergyCost);
+                            gk.kameCd = Math.max(22, Math.round(cfg.cooldownFrames * fireScale));
+                            const aim = Number.isFinite(m.angle) ? m.angle : 0;
+                            this._spawnBeam(m.pos.x + Math.cos(aim) * 26, m.pos.y + Math.sin(aim) * 26, aim, ratio, { durFrames: Math.round(18 + ratio * 14) });
+                            m.fireCDcycle = m.cycle + 18;
+                        }
+                    }
+                }
+            },
+            tickDraw(isPaused) {
+                const S = this._s;
+                if (!isPaused) {
+                    for (let i = S.beams.length - 1; i >= 0; i--) {
+                        const bm = S.beams[i];
+                        bm.t--;
+                        if (bm.t % 3 === 0) {
+                            b.deflectMobBullets((bm.x1 + bm.x2) * 0.5, (bm.y1 + bm.y2) * 0.5, 90, { color: "rgba(56,189,248,0.85)" });
+                            const vx = bm.x2 - bm.x1;
+                            const vy = bm.y2 - bm.y1;
+                            const len2 = vx * vx + vy * vy || 1;
+                            if (typeof mob !== "undefined" && Array.isArray(mob)) {
+                                for (let j = 0; j < mob.length; j++) {
+                                    const mb = mob[j];
+                                    if (!mb || !mb.alive || !mb.position) continue;
+                                    const proj = Math.max(0, Math.min(1, ((mb.position.x - bm.x1) * vx + (mb.position.y - bm.y1) * vy) / len2));
+                                    const dist = Math.hypot(mb.position.x - (bm.x1 + proj * vx), mb.position.y - (bm.y1 + proj * vy));
+                                    if (dist <= bm.width * 0.5 + (mb.radius || 18)) {
+                                        if (mb.isMobBullet) mb.damage(Infinity, true);
+                                        else b.hitMob(mb, bm.tickDmg, { x: Math.cos(bm.aim) * 8, y: Math.sin(bm.aim) * 8 - 2 }, { bypassShield: bm.pierceShield, flashColor: "rgba(56, 189, 248, 0.9)" });
+                                    }
+                                }
+                            }
+                        }
+                        if (bm.t <= 0) S.beams.splice(i, 1);
+                    }
+                }
+                if (typeof ctx === "undefined") return;
+                for (const bm of S.beams) {
+                    const al = Math.min(1, bm.t / Math.max(1, bm.maxT * 0.45));
+                    const w = bm.width * (0.72 + 0.28 * al);
+                    ctx.save();
+                    ctx.lineCap = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(bm.x1, bm.y1);
+                    ctx.lineTo(bm.x2, bm.y2);
+                    ctx.strokeStyle = `rgba(14, 165, 233, ${(0.35 * al).toFixed(3)})`;
+                    ctx.lineWidth = w * 1.45;
+                    ctx.stroke();
+                    ctx.strokeStyle = `rgba(56, 189, 248, ${(0.88 * al).toFixed(3)})`;
+                    ctx.lineWidth = w * 0.85;
+                    ctx.stroke();
+                    ctx.strokeStyle = `rgba(240, 249, 255, ${(0.96 * al).toFixed(3)})`;
+                    ctx.lineWidth = w * 0.38;
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(bm.x1, bm.y1, w * 0.65, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(224, 242, 254, ${(0.9 * al).toFixed(3)})`;
+                    ctx.fill();
+                    ctx.restore();
+                }
+            },
+        },
+        { //75: instant transmission (Goku 2nd Orb)
+            name: "instant transmission",
+            isNativeModGun: true,
+            classAbilityId: "goku",
+            isEnabled() { return b.isClassWeaponEnabled(this.classAbilityId, this.name); },
+            description: "goku: teleport instantaneously toward your cursor with a shockwave stun &amp; gain <strong>+35% Empowered Strike</strong> on your next attack<br><strong>right-click</strong>: <strong>Ki Decoy Mirage</strong> — leave behind an aggro-drawing ki afterimage that detonates",
+            descriptionFunction() { return this.description; },
+            ammo: Infinity,
+            defaultAmmoPack: Infinity,
+            ammoPack: Infinity,
+            count: 0,
+            have: false,
+            _s: { rings: [], decoys: [] },
+            onAmmoReset() { this.ammo = Infinity; },
+            onClear() { this._s.rings.length = 0; this._s.decoys.length = 0; },
+            fire() {},
+            altFire(justPressed) {
+                if (!justPressed) return;
+                const cs = typeof m !== "undefined" ? m.classSystem : null;
+                if (!cs || !cs.hasClassAbilityAccess("instant transmission")) return;
+                const gk = cs.getClassState("goku");
+                const cfg = cs.GOKU_CONFIG.instantTransmission;
+                const cycNow = m.cycle || 0;
+                if (!gk || b.altFireCD > cycNow || gk.itDecoyCd > 0) return;
+                if (!cs.isUnlimitedEnergyActive() && m.energy < cfg.decoyEnergyCost) return;
+                m.spendEnergy(cfg.decoyEnergyCost);
+                const hasZan = b.hasGunTech("instant transmission", "zanzoken mastery");
+                const fireScale = Math.max(0.45, Math.min(1.5, b.fireCDscale || 1));
+                gk.itDecoyCd = Math.max(24, Math.round(cfg.decoyCooldownFrames * (hasZan ? 0.7 : 1) * fireScale));
+                b.altFireCD = cycNow + 16;
+
+                const decoyX = m.pos.x;
+                const decoyY = m.pos.y;
+                const mi = (typeof simulation !== "undefined" && simulation.mouseInGame) ? simulation.mouseInGame : { x: m.pos.x + Math.cos(m.angle || 0) * 180, y: m.pos.y + Math.sin(m.angle || 0) * 180 };
+                const backAng = Math.atan2(m.pos.y - mi.y, m.pos.x - mi.x);
+                const hopDest = { x: m.pos.x + Math.cos(backAng) * 140, y: m.pos.y + Math.sin(backAng) * 110 };
+                let safeDest = hopDest;
+                if (typeof vertexCollision === "function" && typeof map !== "undefined") {
+                    const hit = vertexCollision(m.pos, hopDest, [map]);
+                    if (hit && hit.dist2 < Infinity) {
+                        const d = Math.hypot(hit.x - m.pos.x, hit.y - m.pos.y);
+                        const ratio = Math.max(0, d - 34) / Math.max(1, Math.hypot(hopDest.x - m.pos.x, hopDest.y - m.pos.y));
+                        safeDest = { x: m.pos.x + (hopDest.x - m.pos.x) * ratio, y: m.pos.y + (hopDest.y - m.pos.y) * ratio };
+                    }
+                }
+                if (typeof player !== "undefined" && typeof Matter !== "undefined" && Matter.Body) {
+                    Matter.Body.setPosition(player, safeDest);
+                    m.pos.x = safeDest.x;
+                    m.pos.y = safeDest.y;
+                }
+                this._s.decoys.push({ x: decoyX, y: decoyY, t: cfg.decoyFuseFrames, maxT: cfg.decoyFuseFrames });
+                cs.triggerWeaponActionPose?.("instant transmission", true, { angle: m.angle || 0, accent: "#fde047" });
+                cs.floatingLabel?.({ x: decoyX, y: decoyY - 34 }, "KI DECOY!", "rgba(250, 204, 21,", 22);
+                cs.playPachinkoChime("dodge");
+            },
+            do() {
+                const cs = typeof m !== "undefined" ? m.classSystem : null;
+                if (!cs || !cs.hasClassAbilityAccess("instant transmission")) return;
+                const gk = cs.getClassState("goku");
+                const cfg = cs.GOKU_CONFIG.instantTransmission;
+                const want = !!(input.fire && !simulation.paused && !simulation.isChoosing && (!input.field || m.fieldFire));
+                if (!gk || !want || gk.itCd > 0) return;
+                if (!cs.isUnlimitedEnergyActive() && m.energy < cfg.energyCost) return;
+                m.spendEnergy(cfg.energyCost);
+                const hasShock = b.hasGunTech("instant transmission", "aftershock blink");
+                const hasZan = b.hasGunTech("instant transmission", "zanzoken mastery");
+                const hasKai = b.hasGunTech("instant transmission", "kai-to-kai warp");
+                const fireScale = Math.max(0.45, Math.min(1.5, b.fireCDscale || 1));
+                gk.itCd = Math.max(18, Math.round(cfg.cooldownFrames * (hasZan ? 0.7 : 1) * fireScale));
+
+                const origin = { x: m.pos.x, y: m.pos.y };
+                const mi = (typeof simulation !== "undefined" && simulation.mouseInGame) ? simulation.mouseInGame : { x: m.pos.x + Math.cos(m.angle || 0) * 280, y: m.pos.y + Math.sin(m.angle || 0) * 280 };
+                const dx0 = mi.x - origin.x;
+                const dy0 = mi.y - origin.y;
+                const d0 = Math.hypot(dx0, dy0) || 1;
+                const reach = Math.min(cfg.maxRange * (hasKai ? 1.3 : 1), d0);
+                let dest = { x: origin.x + (dx0 / d0) * reach, y: origin.y + (dy0 / d0) * reach };
+                if (typeof vertexCollision === "function" && typeof map !== "undefined") {
+                    const hit = vertexCollision(origin, dest, [map]);
+                    if (hit && hit.dist2 < Infinity) {
+                        const hd = Math.hypot(hit.x - origin.x, hit.y - origin.y);
+                        const safeD = Math.max(0, hd - 36);
+                        dest = { x: origin.x + (dx0 / d0) * safeD, y: origin.y + (dy0 / d0) * safeD };
+                    }
+                }
+                gk.afterimages.push({ x: origin.x, y: origin.y, t: hasZan ? 28 : 18, maxT: hasZan ? 28 : 18, color: "#fde047" });
+                if (typeof player !== "undefined" && typeof Matter !== "undefined" && Matter.Body) {
+                    Matter.Body.setPosition(player, dest);
+                    Matter.Body.setVelocity(player, { x: 0, y: Math.min(0, player.velocity ? player.velocity.y * 0.25 : 0) });
+                    m.pos.x = dest.x;
+                    m.pos.y = dest.y;
+                }
+                m.immuneCycle = Math.max(m.immuneCycle || 0, (m.cycle || 0) + 18);
+                gk.empoweredT = Math.round(cfg.empoweredWindowFrames * (hasKai ? 1.5 : 1));
+
+                const shockR = cfg.arrivalShockRadius * (hasShock ? 1.5 : 1);
+                const shockDmg = cfg.arrivalDamage * (hasShock ? 1.5 : 1);
+                this._s.rings.push({ x: origin.x, y: origin.y, r: 16, maxR: 80, t: 12, maxT: 12, color: "rgba(250, 204, 21," });
+                this._s.rings.push({ x: dest.x, y: dest.y, r: 24, maxR: shockR, t: 18, maxT: 18, color: "rgba(56, 189, 248," });
+                if (hasShock) b.deflectMobBullets(dest.x, dest.y, shockR, { color: "rgba(56,189,248,0.88)" });
+                const cycNow = typeof m !== "undefined" ? (m.cycle || 0) : 0;
+                if (typeof mob !== "undefined" && Array.isArray(mob)) {
+                    for (let i = 0; i < mob.length; i++) {
+                        const mb = mob[i];
+                        if (!mb || !mb.alive || mb.isMobBullet || !mb.position) continue;
+                        if (Math.hypot(mb.position.x - dest.x, mb.position.y - dest.y) <= shockR + (mb.radius || 18)) {
+                            b.hitMob(mb, shockDmg, { x: 0, y: -6 }, { flashColor: "rgba(250, 204, 21, 0.9)" });
+                            mb._stunUntil = Math.max(mb._stunUntil || 0, cycNow + 55);
+                        }
+                    }
+                }
+                cs.triggerWeaponActionPose?.("instant transmission", false, { angle: Math.atan2(dy0, dx0), accent: "#fde047" });
+                cs.floatingLabel?.({ x: dest.x, y: dest.y - 38 }, "INSTANT TRANSMISSION", "rgba(250, 204, 21,", 22);
+                cs.playPachinkoChime("dodge");
+                m.fireCDcycle = m.cycle + 12;
+            },
+            tickDraw(isPaused) {
+                const S = this._s;
+                const cs = typeof m !== "undefined" ? m.classSystem : null;
+                const cfg = cs?.GOKU_CONFIG?.instantTransmission;
+                if (!isPaused) {
+                    for (let i = S.rings.length - 1; i >= 0; i--) {
+                        const rg = S.rings[i];
+                        rg.r += (rg.maxR - rg.r) * 0.32;
+                        if (--rg.t <= 0) S.rings.splice(i, 1);
+                    }
+                    for (let i = S.decoys.length - 1; i >= 0; i--) {
+                        const dc = S.decoys[i];
+                        dc.t--;
+                        if (typeof mob !== "undefined" && Array.isArray(mob)) {
+                            for (let j = 0; j < mob.length; j++) {
+                                const mb = mob[j];
+                                if (!mb || !mb.alive || mb.isMobBullet || !mb.position) continue;
+                                const dx = dc.x - mb.position.x;
+                                const dy = dc.y - mb.position.y;
+                                const dist = Math.hypot(dx, dy) || 1;
+                                if (dist < 420 && mb.velocity && typeof Matter !== "undefined" && Matter.Body) {
+                                    Matter.Body.setVelocity(mb, { x: mb.velocity.x * 0.9 + (dx / dist) * 0.85, y: mb.velocity.y * 0.9 + (dy / dist) * 0.85 });
+                                }
+                            }
+                        }
+                        if (dc.t <= 0) {
+                            const r = (cfg && cfg.decoyRadius) || 215;
+                            const dmg = (cfg && cfg.decoyDamage) || 22;
+                            b.deflectMobBullets(dc.x, dc.y, r, { color: "rgba(250,204,21,0.9)" });
+                            if (typeof mob !== "undefined" && Array.isArray(mob)) {
+                                for (let j = 0; j < mob.length; j++) {
+                                    const mb = mob[j];
+                                    if (!mb || !mb.alive || mb.isMobBullet || !mb.position) continue;
+                                    if (Math.hypot(mb.position.x - dc.x, mb.position.y - dc.y) <= r + (mb.radius || 18)) {
+                                        b.hitMob(mb, dmg, { x: 0, y: -10 }, { flashColor: "rgba(250, 204, 21, 0.95)" });
+                                    }
+                                }
+                            }
+                            S.rings.push({ x: dc.x, y: dc.y, r: 20, maxR: r, t: 18, maxT: 18, color: "rgba(250, 204, 21," });
+                            S.decoys.splice(i, 1);
+                        }
+                    }
+                }
+                if (typeof ctx === "undefined") return;
+                for (const rg of S.rings) {
+                    const al = Math.max(0, rg.t / Math.max(1, rg.maxT));
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+                    ctx.strokeStyle = `${rg.color}${al.toFixed(3)})`;
+                    ctx.lineWidth = 4.5 * al + 1;
+                    ctx.stroke();
+                    ctx.restore();
+                }
+                for (const dc of S.decoys) {
+                    const pulse = 0.65 + 0.35 * Math.sin((dc.t || 0) * 0.4);
+                    ctx.save();
+                    ctx.globalAlpha = pulse;
+                    ctx.beginPath();
+                    ctx.arc(dc.x, dc.y, 26, 0, Math.PI * 2);
+                    ctx.fillStyle = "rgba(250, 204, 21, 0.42)";
+                    ctx.fill();
+                    ctx.strokeStyle = "#fde047";
+                    ctx.lineWidth = 2.6;
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            },
+        },
+        { //76: spirit bomb (Goku Final Orb)
+            name: "spirit bomb",
+            isNativeModGun: true,
+            classAbilityId: "goku",
+            isEnabled() { return b.isClassWeaponEnabled(this.classAbilityId, this.name); },
+            description: "goku final: hold fire to raise the skyward <strong>Genki Sphere</strong>, pouring massive <strong class='energy' data-help='energy'>energy</strong> to grow its blast radius and catastrophic damage<br><strong>right-click</strong>: <strong>Super Spirit Bomb</strong> — compress &amp; hurl a condensed genki nova toward your cursor immediately",
+            descriptionFunction() { return this.description; },
+            ammo: Infinity,
+            defaultAmmoPack: Infinity,
+            ammoPack: Infinity,
+            count: 0,
+            have: false,
+            _s: { orbs: [], craters: [], chargeFrames: 0 },
+            onAmmoReset() { this.ammo = Infinity; },
+            onClear() {
+                this._s.orbs.length = 0;
+                this._s.craters.length = 0;
+                this._s.chargeFrames = 0;
+                const gk = typeof m !== "undefined" && m.classSystem?.getClassState?.("goku");
+                if (gk) { gk.spiritCharging = false; gk.spiritCharge = 0; gk.spiritInvestedEnergy = 0; gk.spiritOrbPos = null; }
+            },
+            fire() {},
+            _launchBomb(startX, startY, targetX, targetY, radius, damage, bossCapRatio) {
+                const dx = targetX - startX;
+                const dy = targetY - startY;
+                const d = Math.hypot(dx, dy) || 1;
+                const spd = 17.5;
+                this._s.orbs.push({
+                    x: startX,
+                    y: startY,
+                    vx: (dx / d) * spd,
+                    vy: (dy / d) * spd,
+                    r: Math.max(24, Math.min(76, radius * 0.22)),
+                    blastRadius: radius,
+                    dmg: damage,
+                    bossCapRatio,
+                    life: 95,
+                });
+            },
+            altFire(justPressed) {
+                if (!justPressed) return;
+                const cs = typeof m !== "undefined" ? m.classSystem : null;
+                if (!cs || !cs.hasClassAbilityAccess("spirit bomb")) return;
+                const gk = cs.getClassState("goku");
+                const cfg = cs.GOKU_CONFIG.spiritBomb;
+                const cycNow = m.cycle || 0;
+                if (!gk || b.altFireCD > cycNow || gk.spiritHurlCd > 0) return;
+                if (!cs.isUnlimitedEnergyActive() && m.energy < cfg.hurlEnergyCost) return;
+                m.spendEnergy(cfg.hurlEnergyCost);
+                const hasUniv = b.hasGunTech("spirit bomb", "universal spirit bomb");
+                const fireScale = Math.max(0.45, Math.min(1.5, b.fireCDscale || 1));
+                gk.spiritHurlCd = Math.max(36, Math.round(cfg.hurlCooldownFrames * fireScale));
+                b.altFireCD = cycNow + 20;
+                const mi = (typeof simulation !== "undefined" && simulation.mouseInGame) ? simulation.mouseInGame : { x: m.pos.x + Math.cos(m.angle || 0) * 320, y: m.pos.y + Math.sin(m.angle || 0) * 320 };
+                this._launchBomb(
+                    m.pos.x,
+                    m.pos.y - 54,
+                    mi.x,
+                    mi.y,
+                    cfg.hurlRadius * (hasUniv ? 1.3 : 1),
+                    cfg.hurlDamage * (hasUniv ? 1.28 : 1),
+                    cfg.bossMaxHpPct
+                );
+                cs.triggerWeaponActionPose?.("spirit bomb", true, { angle: Math.atan2(mi.y - m.pos.y, mi.x - m.pos.x), accent: "#60a5fa" });
+                cs.playPachinkoChime("beam");
+            },
+            do() {
+                const cs = typeof m !== "undefined" ? m.classSystem : null;
+                if (!cs || !cs.hasClassAbilityAccess("spirit bomb")) return;
+                const gk = cs.getClassState("goku");
+                const cfg = cs.GOKU_CONFIG.spiritBomb;
+                const S = this._s;
+                const want = !!(input.fire && !simulation.paused && !simulation.isChoosing && (!input.field || m.fieldFire));
+                const hasPlanetary = b.hasGunTech("spirit bomb", "planetary genki");
+                const hasUniv = b.hasGunTech("spirit bomb", "universal spirit bomb");
+                const hasWell = b.hasGunTech("spirit bomb", "gravity well");
+                const fireScale = Math.max(0.45, Math.min(1.5, b.fireCDscale || 1));
+                const maxFrames = Math.max(40, Math.round(cfg.maxChargeFrames * (hasPlanetary ? 0.65 : 1) * fireScale));
+
+                if (want && !gk.spiritCharging && gk.spiritCd <= 0 && (cs.isUnlimitedEnergyActive() || m.energy >= cfg.minEnergyCost)) {
+                    if (!cs.isUnlimitedEnergyActive()) m.spendEnergy(cfg.minEnergyCost);
+                    gk.spiritCharging = true;
+                    gk.spiritCharge = 0;
+                    gk.spiritInvestedEnergy = cfg.minEnergyCost;
+                    S.chargeFrames = 0;
+                    gk.spiritOrbPos = { x: m.pos.x, y: m.pos.y - 88 };
+                }
+                if (gk.spiritCharging) {
+                    gk.spiritOrbPos = { x: m.pos.x, y: m.pos.y - (88 + gk.spiritCharge * 34) };
+                    if (hasPlanetary) {
+                        b.deflectMobBullets(gk.spiritOrbPos.x, gk.spiritOrbPos.y, 120 + gk.spiritCharge * 90, { color: "rgba(96,165,250,0.85)" });
+                    }
+                    if (hasWell && typeof mob !== "undefined" && Array.isArray(mob)) {
+                        for (let i = 0; i < mob.length; i++) {
+                            const mb = mob[i];
+                            if (!mb || !mb.alive || mb.isMobBullet || !mb.position) continue;
+                            const dx = gk.spiritOrbPos.x - mb.position.x;
+                            const dy = gk.spiritOrbPos.y - mb.position.y;
+                            const d = Math.hypot(dx, dy) || 1;
+                            if (d < 420 && mb.velocity && typeof Matter !== "undefined" && Matter.Body) {
+                                Matter.Body.setVelocity(mb, { x: mb.velocity.x * 0.92 + (dx / d) * 0.75, y: mb.velocity.y * 0.92 + (dy / d) * 0.75 });
+                            }
+                        }
+                    }
+                    if (want && S.chargeFrames < maxFrames && (cs.isUnlimitedEnergyActive() || m.energy >= cfg.energyPerFrame)) {
+                        S.chargeFrames++;
+                        gk.spiritCharge = Math.min(1, S.chargeFrames / maxFrames);
+                        if (!cs.isUnlimitedEnergyActive()) {
+                            m.spendEnergy(cfg.energyPerFrame);
+                            gk.spiritInvestedEnergy += cfg.energyPerFrame;
+                        } else {
+                            gk.spiritInvestedEnergy += cfg.energyPerFrame * 1.4;
+                        }
+                    } else {
+                        const chargeRatio = Math.max(0.25, gk.spiritCharge);
+                        const orbStart = gk.spiritOrbPos || { x: m.pos.x, y: m.pos.y - 96 };
+                        const energyBonus = Math.min(0.65, gk.spiritInvestedEnergy * 0.45);
+                        const blastR = (cfg.baseRadius + (cfg.maxRadius - cfg.baseRadius) * chargeRatio) * (hasUniv ? 1.4 : 1);
+                        const blastD = (cfg.baseDamage + (cfg.maxDamage - cfg.baseDamage) * chargeRatio) * (1 + energyBonus) * (hasUniv ? 1.35 : 1);
+                        gk.spiritCharging = false;
+                        gk.spiritCharge = 0;
+                        gk.spiritInvestedEnergy = 0;
+                        gk.spiritOrbPos = null;
+                        S.chargeFrames = 0;
+                        gk.spiritCd = Math.max(48, Math.round(cfg.cooldownFrames * fireScale));
+                        const mi = (typeof simulation !== "undefined" && simulation.mouseInGame) ? simulation.mouseInGame : { x: m.pos.x + Math.cos(m.angle || 0) * 320, y: m.pos.y + Math.sin(m.angle || 0) * 320 };
+                        this._launchBomb(orbStart.x, orbStart.y, mi.x, mi.y, blastR, blastD, cfg.bossMaxHpPct);
+                        cs.triggerUltimateCallout?.("SPIRIT BOMB", { color: "#60a5fa", durationFrames: 48 });
+                        cs.playPachinkoChime("jackpot");
+                        m.fireCDcycle = m.cycle + 24;
+                    }
+                }
+            },
+            tickDraw(isPaused) {
+                const S = this._s;
+                const hasUniv = b.hasGunTech("spirit bomb", "universal spirit bomb");
+                const hasWell = b.hasGunTech("spirit bomb", "gravity well");
+                if (!isPaused) {
+                    for (let i = S.orbs.length - 1; i >= 0; i--) {
+                        const ob = S.orbs[i];
+                        ob.life--;
+                        ob.x += ob.vx;
+                        ob.y += ob.vy;
+                        if (hasWell && typeof mob !== "undefined" && Array.isArray(mob)) {
+                            for (let j = 0; j < mob.length; j++) {
+                                const mb = mob[j];
+                                if (!mb || !mb.alive || mb.isMobBullet || !mb.position) continue;
+                                const dx = ob.x - mb.position.x;
+                                const dy = ob.y - mb.position.y;
+                                const d = Math.hypot(dx, dy) || 1;
+                                if (d < ob.blastRadius * 1.15 && mb.velocity && typeof Matter !== "undefined" && Matter.Body) {
+                                    Matter.Body.setVelocity(mb, { x: mb.velocity.x * 0.9 + (dx / d) * 1.2, y: mb.velocity.y * 0.9 + (dy / d) * 1.2 });
+                                }
+                            }
+                        }
+                        let detonated = b.isWall(ob.x, ob.y) || ob.life <= 0;
+                        if (!detonated && typeof mob !== "undefined" && Array.isArray(mob)) {
+                            for (let j = 0; j < mob.length; j++) {
+                                const mb = mob[j];
+                                if (!mb || !mb.alive || mb.isMobBullet || !mb.position) continue;
+                                if (Math.hypot(mb.position.x - ob.x, mb.position.y - ob.y) <= ob.r + (mb.radius || 20)) {
+                                    detonated = true;
+                                    break;
+                                }
+                            }
+                        }
+                        if (detonated) {
+                            if (typeof b.explosion === "function") b.explosion({ x: ob.x, y: ob.y }, ob.blastRadius * 0.65);
+                            b.deflectMobBullets(ob.x, ob.y, ob.blastRadius, { color: "rgba(96,165,250,0.9)" });
+                            if (typeof destructibleTerrain !== "undefined") {
+                                destructibleTerrain.breakWall({ x: ob.x, y: ob.y }, ob.blastRadius * 0.55, 6, "energy");
+                            }
+                            if (typeof mob !== "undefined" && Array.isArray(mob)) {
+                                for (let j = 0; j < mob.length; j++) {
+                                    const mb = mob[j];
+                                    if (!mb || !mb.alive || mb.isMobBullet || !mb.position) continue;
+                                    const dx = mb.position.x - ob.x;
+                                    const dy = mb.position.y - ob.y;
+                                    const d = Math.hypot(dx, dy);
+                                    if (d <= ob.blastRadius + (mb.radius || 18)) {
+                                        let dealt = ob.dmg;
+                                        if (mb.isBoss && mb.maxHealth) dealt = Math.min(dealt, mb.maxHealth * (ob.bossCapRatio || 0.34));
+                                        const ka = Math.atan2(dy, dx);
+                                        b.hitMob(mb, dealt, { x: Math.cos(ka) * 18, y: Math.sin(ka) * 18 - 8 }, { bypassShield: true, flashColor: "rgba(96, 165, 250, 0.95)" });
+                                    }
+                                }
+                            }
+                            S.craters.push({ x: ob.x, y: ob.y, r: ob.blastRadius * 0.65, t: hasUniv ? 120 : 28, maxT: hasUniv ? 120 : 28, lingering: hasUniv });
+                            S.orbs.splice(i, 1);
+                        }
+                    }
+                    for (let i = S.craters.length - 1; i >= 0; i--) {
+                        const cr = S.craters[i];
+                        cr.t--;
+                        if (cr.lingering && cr.t % 12 === 0 && typeof mob !== "undefined" && Array.isArray(mob)) {
+                            for (let j = 0; j < mob.length; j++) {
+                                const mb = mob[j];
+                                if (!mb || !mb.alive || mb.isMobBullet || !mb.position) continue;
+                                const dx = cr.x - mb.position.x;
+                                const dy = cr.y - mb.position.y;
+                                const d = Math.hypot(dx, dy) || 1;
+                                if (d <= cr.r) {
+                                    b.hitMob(mb, 5.5, { x: (dx / d) * 4, y: (dy / d) * 4 }, { flashColor: "rgba(56, 189, 248, 0.7)" });
+                                }
+                            }
+                        }
+                        if (cr.t <= 0) S.craters.splice(i, 1);
+                    }
+                }
+                if (typeof ctx === "undefined") return;
+                for (const ob of S.orbs) {
+                    ctx.save();
+                    const grad = ctx.createRadialGradient(ob.x, ob.y, ob.r * 0.18, ob.x, ob.y, ob.r);
+                    grad.addColorStop(0, "rgba(255, 255, 255, 0.98)");
+                    grad.addColorStop(0.52, "rgba(125, 211, 252, 0.85)");
+                    grad.addColorStop(1, "rgba(37, 99, 235, 0.18)");
+                    ctx.beginPath();
+                    ctx.arc(ob.x, ob.y, ob.r, 0, Math.PI * 2);
+                    ctx.fillStyle = grad;
+                    ctx.fill();
+                    ctx.strokeStyle = "#e0f2fe";
+                    ctx.lineWidth = 3.2;
+                    ctx.stroke();
+                    ctx.restore();
+                }
+                for (const cr of S.craters) {
+                    const al = Math.max(0, cr.t / Math.max(1, cr.maxT));
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(cr.x, cr.y, cr.r * (cr.lingering ? 0.85 : (1.15 - al * 0.45)), 0, Math.PI * 2);
+                    ctx.strokeStyle = `rgba(96, 165, 250, ${(0.82 * al).toFixed(3)})`;
+                    ctx.lineWidth = cr.lingering ? 4 : 10 * al + 2;
+                    ctx.stroke();
                     ctx.restore();
                 }
             },

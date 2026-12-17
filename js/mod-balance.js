@@ -287,6 +287,10 @@
     'stalemate': ['repetition draw', 'fortress draw', 'agreement'],
     'free will is a illusion': ['mass hypnosis', 'puppet overdrive', 'borrowed time'],
     'i hate chess': ['64-square stampede', 'flipped board', 'grandmaster tilt'],
+    'ki blast': ['twin ki volley', 'ki siphon', 'hyper barrage'],
+    'kamehameha': ['super kamehameha', 'father-son focus', 'kaioken beam'],
+    'instant transmission': ['aftershock blink', 'zanzoken mastery', 'kai-to-kai warp'],
+    'spirit bomb': ['planetary genki', 'universal spirit bomb', 'gravity well'],
   };
 
   const TITLE_UPPER_WORDS = new Set(['bfg', 'emp', 'ap-he', 'dps', 'hp', 'cd', 'aoe', 'hud', 'ai']);
@@ -327,6 +331,7 @@
     'black hole launcher': 'Black Hole',
     'turret deployer': 'Turret Dep.',
     'chain lightning': 'Chain Light.',
+    'instant transmission': 'Inst. Trans.',
   };
 
   function getHotbarDisplayName(gunOrName) {
@@ -354,6 +359,7 @@
     'positional play',
     'transform',
     'laser eyes',
+    'ki ascension',
   ];
 
   function verifyWeaponUpgradesCoverage(weaponNames) {

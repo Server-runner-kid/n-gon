@@ -16164,7 +16164,8 @@ const tech = {
         description: `sword damage <strong>+60%</strong> and deflects larger explosions<br><strong>-25%</strong> attack speed`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "sword",
-        allowed() { return tech.haveGunCheck("sword") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("sword")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("sword"); },
+        allowed() { return tech.haveGunCheck("sword") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("sword")); },
         effect() {}, remove() {}
     },
     {
@@ -16172,7 +16173,8 @@ const tech = {
         description: `<strong>+70%</strong> blade reach and wider cleave arc<br><strong>-40%</strong> attack speed`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "sword",
-        allowed() { return tech.haveGunCheck("sword") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("sword")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("sword"); },
+        allowed() { return tech.haveGunCheck("sword") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("sword")); },
         effect() {}, remove() {}
     },
     {
@@ -16180,7 +16182,8 @@ const tech = {
         description: `hitting a mob swings a free recursive sub-blade once per strike`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "sword",
-        allowed() { return tech.haveGunCheck("sword") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("sword")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("sword"); },
+        allowed() { return tech.haveGunCheck("sword") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("sword")); },
         effect() {}, remove() {}
     },
     {
@@ -16188,7 +16191,8 @@ const tech = {
         description: `throw <strong>2</strong> scythe blades in a divergent crescent`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "scythe",
-        allowed() { return tech.haveGunCheck("scythe") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("scythe")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("scythe"); },
+        allowed() { return tech.haveGunCheck("scythe") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("scythe")); },
         effect() {}, remove() {}
     },
     {
@@ -16196,7 +16200,8 @@ const tech = {
         description: `scythes hover longer at apex, spin <strong>+25%</strong> faster &amp; pierce shields`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "scythe",
-        allowed() { return tech.haveGunCheck("scythe") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("scythe")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("scythe"); },
+        allowed() { return tech.haveGunCheck("scythe") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("scythe")); },
         effect() {}, remove() {}
     },
     {
@@ -16204,7 +16209,8 @@ const tech = {
         description: `returning scythes drag hit mobs &amp; nearby powerups toward you`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "scythe",
-        allowed() { return tech.haveGunCheck("scythe") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("scythe")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("scythe"); },
+        allowed() { return tech.haveGunCheck("scythe") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("scythe")); },
         effect() {}, remove() {}
     },
     {
@@ -16212,7 +16218,8 @@ const tech = {
         description: `critical tip strikes &amp; volley spears deal <strong>+24%</strong>/+18% damage and <strong>slow</strong> mobs`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "spear",
-        allowed() { return tech.haveGunCheck("spear") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("spear")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("spear"); },
+        allowed() { return tech.haveGunCheck("spear") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("spear")); },
         effect() {}, remove() {}
     },
     {
@@ -16220,7 +16227,8 @@ const tech = {
         description: `stronger mid-air polearm <strong>lunge</strong> with brief harm protection`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "spear",
-        allowed() { return tech.haveGunCheck("spear") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("spear")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("spear"); },
+        allowed() { return tech.haveGunCheck("spear") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("spear")); },
         effect() {}, remove() {}
     },
     {
@@ -16228,7 +16236,8 @@ const tech = {
         description: `<strong>+25%</strong> sweep reach, wider shield sweep &amp; shaft deflects enemy bullets`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "spear",
-        allowed() { return tech.haveGunCheck("spear") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("spear")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("spear"); },
+        allowed() { return tech.haveGunCheck("spear") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("spear")); },
         effect() {}, remove() {}
     },
     {
@@ -16236,7 +16245,8 @@ const tech = {
         description: `<strong>+45%</strong> rebar velocity, minimal gravity drop &amp; <strong>+1</strong> pierce`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "rebar",
-        allowed() { return tech.haveGunCheck("rebar") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("rebar")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("rebar"); },
+        allowed() { return tech.haveGunCheck("rebar") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("rebar")); },
         effect() {}, remove() {}
     },
     {
@@ -16244,7 +16254,8 @@ const tech = {
         description: `wall-embedded rods burst into <strong>4</strong> directional shrapnel tracers`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "rebar",
-        allowed() { return tech.haveGunCheck("rebar") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("rebar")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("rebar"); },
+        allowed() { return tech.haveGunCheck("rebar") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("rebar")); },
         effect() {}, remove() {}
     },
     {
@@ -16252,7 +16263,8 @@ const tech = {
         description: `<strong>+25%</strong> rebar &amp; wall-slam damage &amp; knockback<br><strong>+15%</strong> recoil &amp; cooldown`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "rebar",
-        allowed() { return tech.haveGunCheck("rebar") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("rebar")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("rebar"); },
+        allowed() { return tech.haveGunCheck("rebar") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("rebar")); },
         effect() {}, remove() {}
     },
     {
@@ -16260,7 +16272,8 @@ const tech = {
         description: `<strong>+35%</strong> shockwave knockback and <strong>stuns</strong> close mobs`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "blast",
-        allowed() { return tech.haveGunCheck("blast") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("blast")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("blast"); },
+        allowed() { return tech.haveGunCheck("blast") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("blast")); },
         effect() {}, remove() {}
     },
     {
@@ -16268,7 +16281,8 @@ const tech = {
         description: `reflected enemy bullets launch <strong>45%</strong> faster counter-bolts`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "blast",
-        allowed() { return tech.haveGunCheck("blast") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("blast")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("blast"); },
+        allowed() { return tech.haveGunCheck("blast") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("blast")); },
         effect() {}, remove() {}
     },
     {
@@ -16276,7 +16290,8 @@ const tech = {
         description: `tighter cone with <strong>+28%</strong> range and <strong>+20%</strong> damage`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "blast",
-        allowed() { return tech.haveGunCheck("blast") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("blast")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("blast"); },
+        allowed() { return tech.haveGunCheck("blast") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("blast")); },
         effect() {}, remove() {}
     },
     {
@@ -16284,7 +16299,8 @@ const tech = {
         description: `<strong>50%</strong> tighter spread, stronger thruster dash &amp; <strong>+18%</strong> velocity`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "flank",
-        allowed() { return tech.haveGunCheck("flank") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("flank")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("flank"); },
+        allowed() { return tech.haveGunCheck("flank") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("flank")); },
         effect() {}, remove() {}
     },
     {
@@ -16292,7 +16308,8 @@ const tech = {
         description: `flank flechettes <strong>bounce</strong> once more off walls`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "flank",
-        allowed() { return tech.haveGunCheck("flank") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("flank")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("flank"); },
+        allowed() { return tech.haveGunCheck("flank") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("flank")); },
         effect() {}, remove() {}
     },
     {
@@ -16300,7 +16317,8 @@ const tech = {
         description: `<strong>+30%</strong> ammo per pack and faster fire rate under <strong>60%</strong> health`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "flank",
-        allowed() { return tech.haveGunCheck("flank") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("flank")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("flank"); },
+        allowed() { return tech.haveGunCheck("flank") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("flank")); },
         effect() { if (b.guns[17] && b.guns[17].defaultAmmoPack) b.guns[17].ammoPack = Math.round(b.guns[17].defaultAmmoPack * 1.3); },
         remove() { if (b.guns[17] && b.guns[17].defaultAmmoPack) b.guns[17].ammoPack = b.guns[17].defaultAmmoPack; }
     },
@@ -16309,7 +16327,8 @@ const tech = {
         description: `sniper charges &amp; paints <strong>weakpoint locks</strong> faster while crouched`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "sniper",
-        allowed() { return tech.haveGunCheck("sniper") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("sniper")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("sniper"); },
+        allowed() { return tech.haveGunCheck("sniper") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("sniper")); },
         effect() {}, remove() {}
     },
     {
@@ -16317,7 +16336,8 @@ const tech = {
         description: `high-charge shots bounce a <strong>55%</strong> rail trace to a nearby mob`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "sniper",
-        allowed() { return tech.haveGunCheck("sniper") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("sniper")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("sniper"); },
+        allowed() { return tech.haveGunCheck("sniper") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("sniper")); },
         effect() {}, remove() {}
     },
     {
@@ -16325,7 +16345,8 @@ const tech = {
         description: `<strong>+20%</strong> sabot damage &amp; <strong>+25%</strong> wall pierce depth<br><strong>+25%</strong> energy drain`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "sniper",
-        allowed() { return tech.haveGunCheck("sniper") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("sniper")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("sniper"); },
+        allowed() { return tech.haveGunCheck("sniper") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("sniper")); },
         effect() {}, remove() {}
     },
     {
@@ -16333,7 +16354,8 @@ const tech = {
         description: `exiting a portal boosts exit speed by <strong>24%</strong> and grants harm immunity`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "portal gun",
-        allowed() { return tech.haveGunCheck("portal gun") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("portal gun")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("portal gun"); },
+        allowed() { return tech.haveGunCheck("portal gun") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("portal gun")); },
         effect() {}, remove() {}
     },
     {
@@ -16341,7 +16363,8 @@ const tech = {
         description: `placing linked portals fires bonus diverging energy bolts from the exit`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "portal gun",
-        allowed() { return tech.haveGunCheck("portal gun") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("portal gun")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("portal gun"); },
+        allowed() { return tech.haveGunCheck("portal gun") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("portal gun")); },
         effect() {}, remove() {}
     },
     {
@@ -16349,7 +16372,8 @@ const tech = {
         description: `<strong>+30%</strong> larger portals that knock mobs away on placement`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "portal gun",
-        allowed() { return tech.haveGunCheck("portal gun") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("portal gun")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("portal gun"); },
+        allowed() { return tech.haveGunCheck("portal gun") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("portal gun")); },
         effect() {}, remove() {}
     },
     {
@@ -16357,7 +16381,8 @@ const tech = {
         description: `<strong>+28%</strong> faster droplet surge and tighter magnetic cohesion`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "ferrofluid",
-        allowed() { return tech.haveGunCheck("ferrofluid") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("ferrofluid")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("ferrofluid"); },
+        allowed() { return tech.haveGunCheck("ferrofluid") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("ferrofluid")); },
         effect() {}, remove() {}
     },
     {
@@ -16365,7 +16390,8 @@ const tech = {
         description: `firing droplets deal <strong>+30%</strong> damage<br><strong>+25%</strong> energy drain`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "ferrofluid",
-        allowed() { return tech.haveGunCheck("ferrofluid") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("ferrofluid")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("ferrofluid"); },
+        allowed() { return tech.haveGunCheck("ferrofluid") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("ferrofluid")); },
         effect() {}, remove() {}
     },
     {
@@ -16373,7 +16399,8 @@ const tech = {
         description: `orbiting droplets <strong>reflect</strong> enemy bullets as blocks`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "ferrofluid",
-        allowed() { return tech.haveGunCheck("ferrofluid") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("ferrofluid")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("ferrofluid"); },
+        allowed() { return tech.haveGunCheck("ferrofluid") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("ferrofluid")); },
         effect() {}, remove() {}
     },
     {
@@ -16381,7 +16408,8 @@ const tech = {
         description: `arcs jump to <strong>+2</strong> extra mobs over <strong>+35%</strong> longer range`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "rail arc",
-        allowed() { return tech.haveGunCheck("rail arc") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("rail arc")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("rail arc"); },
+        allowed() { return tech.haveGunCheck("rail arc") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("rail arc")); },
         effect() {}, remove() {}
     },
     {
@@ -16389,7 +16417,8 @@ const tech = {
         description: `primary strikes erupt a shockwave and briefly <strong>stun</strong> chained mobs`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "rail arc",
-        allowed() { return tech.haveGunCheck("rail arc") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("rail arc")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("rail arc"); },
+        allowed() { return tech.haveGunCheck("rail arc") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("rail arc")); },
         effect() {}, remove() {}
     },
     {
@@ -16397,7 +16426,8 @@ const tech = {
         description: `<strong>+35%</strong> fire rate and softer <strong>88%</strong> damage retention per jump`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "rail arc",
-        allowed() { return tech.haveGunCheck("rail arc") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("rail arc")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("rail arc"); },
+        allowed() { return tech.haveGunCheck("rail arc") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("rail arc")); },
         effect() {}, remove() {}
     },
     {
@@ -16405,7 +16435,8 @@ const tech = {
         description: `glaive generates a localized gravity well that pulls nearby mobs inward`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "glaive",
-        allowed() { return tech.haveGunCheck("glaive") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("glaive")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("glaive"); },
+        allowed() { return tech.haveGunCheck("glaive") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("glaive")); },
         effect() {}, remove() {}
     },
     {
@@ -16413,7 +16444,8 @@ const tech = {
         description: `<strong>+2</strong> wall bounces and <strong>+12%</strong> damage per bounce`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "glaive",
-        allowed() { return tech.haveGunCheck("glaive") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("glaive")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("glaive"); },
+        allowed() { return tech.haveGunCheck("glaive") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("glaive")); },
         effect() {}, remove() {}
     },
     {
@@ -16421,7 +16453,8 @@ const tech = {
         description: `after <strong>2</strong> bounces, glaives home back to you and refund ammo`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "glaive",
-        allowed() { return tech.haveGunCheck("glaive") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("glaive")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("glaive"); },
+        allowed() { return tech.haveGunCheck("glaive") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("glaive")); },
         effect() {}, remove() {}
     },
     {
@@ -16429,7 +16462,8 @@ const tech = {
         description: `lance impacts unleash a <strong>155px</strong> frost nova chilling nearby mobs for <strong>3s</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "frost lance",
-        allowed() { return tech.haveGunCheck("frost lance") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("frost lance")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("frost lance"); },
+        allowed() { return tech.haveGunCheck("frost lance") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("frost lance")); },
         effect() {}, remove() {}
     },
     {
@@ -16437,7 +16471,8 @@ const tech = {
         description: `striking already chilled mobs shatters into <strong>3</strong> razor ice splinters`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "frost lance",
-        allowed() { return tech.haveGunCheck("frost lance") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("frost lance")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("frost lance"); },
+        allowed() { return tech.haveGunCheck("frost lance") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("frost lance")); },
         effect() {}, remove() {}
     },
     {
@@ -16445,7 +16480,8 @@ const tech = {
         description: `<strong>+35%</strong> thrust speed and <strong>+20%</strong> melee lance reach`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "frost lance",
-        allowed() { return tech.haveGunCheck("frost lance") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("frost lance")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("frost lance"); },
+        allowed() { return tech.haveGunCheck("frost lance") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("frost lance")); },
         effect() {}, remove() {}
     },
     {
@@ -16453,7 +16489,8 @@ const tech = {
         description: `tip strikes inside the crack window deal <strong>2×</strong> crit damage`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "plasma whip",
-        allowed() { return tech.haveGunCheck("plasma whip") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("plasma whip")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("plasma whip"); },
+        allowed() { return tech.haveGunCheck("plasma whip") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("plasma whip")); },
         effect() {}, remove() {}
     },
     {
@@ -16461,7 +16498,8 @@ const tech = {
         description: `whip path trails glowing plasma embers that scorch mobs over time`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "plasma whip",
-        allowed() { return tech.haveGunCheck("plasma whip") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("plasma whip")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("plasma whip"); },
+        allowed() { return tech.haveGunCheck("plasma whip") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("plasma whip")); },
         effect() {}, remove() {}
     },
     {
@@ -16469,7 +16507,8 @@ const tech = {
         description: `crack <strong>dual</strong> counter-curving plasma whips`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "plasma whip",
-        allowed() { return tech.haveGunCheck("plasma whip") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("plasma whip")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("plasma whip"); },
+        allowed() { return tech.haveGunCheck("plasma whip") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("plasma whip")); },
         effect() {}, remove() {}
     },
     {
@@ -16477,7 +16516,8 @@ const tech = {
         description: `implosion radius <strong>+50%</strong> and pulls nearby mobs inward before collapsing`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "crossbow",
-        allowed() { return tech.haveGunCheck("crossbow") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("crossbow")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("crossbow"); },
+        allowed() { return tech.haveGunCheck("crossbow") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("crossbow")); },
         effect() {}, remove() {}
     },
     {
@@ -16485,7 +16525,8 @@ const tech = {
         description: `firing while airborne or crouching fires <strong>2</strong> staggered phase-shifted bolts`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "crossbow",
-        allowed() { return tech.haveGunCheck("crossbow") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("crossbow")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("crossbow"); },
+        allowed() { return tech.haveGunCheck("crossbow") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("crossbow")); },
         effect() {}, remove() {}
     },
     {
@@ -16493,7 +16534,8 @@ const tech = {
         description: `chronal bolt kills refund <strong>25%</strong> energy and rewind mob movement`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "crossbow",
-        allowed() { return tech.haveGunCheck("crossbow") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("crossbow")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("crossbow"); },
+        allowed() { return tech.haveGunCheck("crossbow") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("crossbow")); },
         effect() {}, remove() {}
     },
     {
@@ -16501,7 +16543,8 @@ const tech = {
         description: `filaments between mobs stun briefly and arc biological disruption damage`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "nanite",
-        allowed() { return tech.haveGunCheck("nanite") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("nanite")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("nanite"); },
+        allowed() { return tech.haveGunCheck("nanite") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("nanite")); },
         effect() {}, remove() {}
     },
     {
@@ -16509,7 +16552,8 @@ const tech = {
         description: `defeated infected mobs burst into nanite repair clouds that heal you`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "nanite",
-        allowed() { return tech.haveGunCheck("nanite") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("nanite")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("nanite"); },
+        allowed() { return tech.haveGunCheck("nanite") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("nanite")); },
         effect() {}, remove() {}
     },
     {
@@ -16517,7 +16561,8 @@ const tech = {
         description: `standing near nanite clouds boosts speed and launches seeker splinters`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "nanite",
-        allowed() { return tech.haveGunCheck("nanite") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("nanite")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("nanite"); },
+        allowed() { return tech.haveGunCheck("nanite") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("nanite")); },
         effect() {}, remove() {}
     },
     // Native Mod Weapon Techs (Weapons 27..41)
@@ -16526,7 +16571,8 @@ const tech = {
         description: `standing waves reverberate up to 3 times, pulsing continuous damage`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "resonator",
-        allowed() { return tech.haveGunCheck("resonator") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("resonator")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("resonator"); },
+        allowed() { return tech.haveGunCheck("resonator") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("resonator")); },
         effect() {}, remove() {}
     },
     {
@@ -16534,7 +16580,8 @@ const tech = {
         description: `amplified standing waves reflect mob bullets and strip shields`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "resonator",
-        allowed() { return tech.haveGunCheck("resonator") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("resonator")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("resonator"); },
+        allowed() { return tech.haveGunCheck("resonator") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("resonator")); },
         effect() {}, remove() {}
     },
     {
@@ -16542,7 +16589,8 @@ const tech = {
         description: `moving forward while firing focuses waves into a longer piercing pulse`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "resonator",
-        allowed() { return tech.haveGunCheck("resonator") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("resonator")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("resonator"); },
+        allowed() { return tech.haveGunCheck("resonator") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("resonator")); },
         effect() {}, remove() {}
     },
     {
@@ -16550,7 +16598,8 @@ const tech = {
         description: `vacuum ring absorbs up to 5 mob projectiles, converting each into +15% explosion damage`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "vortex",
-        allowed() { return tech.haveGunCheck("vortex") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("vortex")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("vortex"); },
+        allowed() { return tech.haveGunCheck("vortex") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("vortex")); },
         effect() {}, remove() {}
     },
     {
@@ -16558,7 +16607,8 @@ const tech = {
         description: `leaves a high-drag vacuum trail behind the ring that slingshots you forward`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "vortex",
-        allowed() { return tech.haveGunCheck("vortex") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("vortex")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("vortex"); },
+        allowed() { return tech.haveGunCheck("vortex") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("vortex")); },
         effect() {}, remove() {}
     },
     {
@@ -16566,7 +16616,8 @@ const tech = {
         description: `detonating the ring releases a massive radial shockwave that flings mobs outward`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "vortex",
-        allowed() { return tech.haveGunCheck("vortex") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("vortex")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("vortex"); },
+        allowed() { return tech.haveGunCheck("vortex") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("vortex")); },
         effect() {}, remove() {}
     },
     {
@@ -16574,7 +16625,8 @@ const tech = {
         description: `deployed prisms link together, creating an active laser tripwire`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "prism",
-        allowed() { return tech.haveGunCheck("prism") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("prism")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("prism"); },
+        allowed() { return tech.haveGunCheck("prism") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("prism")); },
         effect() {}, remove() {}
     },
     {
@@ -16582,7 +16634,8 @@ const tech = {
         description: `shooting an energized prism unleashes a blinding multi-spectral supernova`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "prism",
-        allowed() { return tech.haveGunCheck("prism") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("prism")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("prism"); },
+        allowed() { return tech.haveGunCheck("prism") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("prism")); },
         effect() {}, remove() {}
     },
     {
@@ -16590,7 +16643,8 @@ const tech = {
         description: `standing inside prism aura reflects bullets and boosts defense`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "prism",
-        allowed() { return tech.haveGunCheck("prism") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("prism")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("prism"); },
+        allowed() { return tech.haveGunCheck("prism") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("prism")); },
         effect() {}, remove() {}
     },
     {
@@ -16598,7 +16652,8 @@ const tech = {
         description: `magma pools erupt into fiery geysers when mobs walk over them`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "magma",
-        allowed() { return tech.haveGunCheck("magma") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("magma")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("magma"); },
+        allowed() { return tech.haveGunCheck("magma") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("magma")); },
         effect() {}, remove() {}
     },
     {
@@ -16606,7 +16661,8 @@ const tech = {
         description: `bouncing basalt bomb sheds razor obsidian spikes`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "magma",
-        allowed() { return tech.haveGunCheck("magma") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("magma")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("magma"); },
+        allowed() { return tech.haveGunCheck("magma") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("magma")); },
         effect() {}, remove() {}
     },
     {
@@ -16614,7 +16670,8 @@ const tech = {
         description: `pool heat creates upward thermal drafts boosting lift`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "magma",
-        allowed() { return tech.haveGunCheck("magma") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("magma")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("magma"); },
+        allowed() { return tech.haveGunCheck("magma") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("magma")); },
         effect() {}, remove() {}
     },
     {
@@ -16622,7 +16679,8 @@ const tech = {
         description: `needle detonation scatters un-detonated shards into nearby mobs`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "needler",
-        allowed() { return tech.haveGunCheck("needler") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("needler")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("needler"); },
+        allowed() { return tech.haveGunCheck("needler") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("needler")); },
         effect() {}, remove() {}
     },
     {
@@ -16630,7 +16688,8 @@ const tech = {
         description: `needles deal +25% bonus critical damage against unshielded targets`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "needler",
-        allowed() { return tech.haveGunCheck("needler") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("needler")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("needler"); },
+        allowed() { return tech.haveGunCheck("needler") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("needler")); },
         effect() {}, remove() {}
     },
     {
@@ -16638,7 +16697,8 @@ const tech = {
         description: `needles stuck into walls act as proximity landmines`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "needler",
-        allowed() { return tech.haveGunCheck("needler") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("needler")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("needler"); },
+        allowed() { return tech.haveGunCheck("needler") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("needler")); },
         effect() {}, remove() {}
     },
     {
@@ -16646,7 +16706,8 @@ const tech = {
         description: `colliding tethered mobs deal bonus damage proportional to collision velocity`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "tether",
-        allowed() { return tech.haveGunCheck("tether") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("tether")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("tether"); },
+        allowed() { return tech.haveGunCheck("tether") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("tether")); },
         effect() {}, remove() {}
     },
     {
@@ -16654,7 +16715,8 @@ const tech = {
         description: `tether continuously siphons health from non-ally targets to you`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "tether",
-        allowed() { return tech.haveGunCheck("tether") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("tether")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("tether"); },
+        allowed() { return tech.haveGunCheck("tether") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("tether")); },
         effect() {}, remove() {}
     },
     {
@@ -16662,7 +16724,8 @@ const tech = {
         description: `tethering a mob to a wall or heavy block deals execution impact damage`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "tether",
-        allowed() { return tech.haveGunCheck("tether") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("tether")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("tether"); },
+        allowed() { return tech.haveGunCheck("tether") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("tether")); },
         effect() {}, remove() {}
     },
     {
@@ -16670,7 +16733,8 @@ const tech = {
         description: `every shot fires mirrored quantum ghost quanta from behind you`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "scattergun",
-        allowed() { return tech.haveGunCheck("scattergun") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("scattergun")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("scattergun"); },
+        allowed() { return tech.haveGunCheck("scattergun") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("scattergun")); },
         effect() {}, remove() {}
     },
     {
@@ -16678,7 +16742,8 @@ const tech = {
         description: `eliminates lowest damage roll and guarantees high-tier status effects`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "scattergun",
-        allowed() { return tech.haveGunCheck("scattergun") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("scattergun")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("scattergun"); },
+        allowed() { return tech.haveGunCheck("scattergun") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("scattergun")); },
         effect() {}, remove() {}
     },
     {
@@ -16686,7 +16751,8 @@ const tech = {
         description: `crouching while firing collapses all quanta into a devastating piercing hyper-slug`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "scattergun",
-        allowed() { return tech.haveGunCheck("scattergun") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("scattergun")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("scattergun"); },
+        allowed() { return tech.haveGunCheck("scattergun") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("scattergun")); },
         effect() {}, remove() {}
     },
     {
@@ -16694,7 +16760,8 @@ const tech = {
         description: `high-speed spinning extends spiked weights, expanding hit radius by 40%`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "flail",
-        allowed() { return tech.haveGunCheck("flail") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("flail")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("flail"); },
+        allowed() { return tech.haveGunCheck("flail") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("flail")); },
         effect() {}, remove() {}
     },
     {
@@ -16702,7 +16769,8 @@ const tech = {
         description: `slamming the flail head into surfaces creates a seismic shockwave`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "flail",
-        allowed() { return tech.haveGunCheck("flail") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("flail")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("flail"); },
+        allowed() { return tech.haveGunCheck("flail") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("flail")); },
         effect() {}, remove() {}
     },
     {
@@ -16710,7 +16778,8 @@ const tech = {
         description: `deflecting mob bullets charges the flail head with electric discharge on next impact`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "flail",
-        allowed() { return tech.haveGunCheck("flail") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("flail")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("flail"); },
+        allowed() { return tech.haveGunCheck("flail") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("flail")); },
         effect() {}, remove() {}
     },
     {
@@ -16718,7 +16787,8 @@ const tech = {
         description: `<strong>+3</strong> chain jumps, <strong>+35%</strong> jump range, and <strong>+25%</strong> beam reach`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "chain lightning",
-        allowed() { return tech.haveGunCheck("chain lightning") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("chain lightning")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("chain lightning"); },
+        allowed() { return tech.haveGunCheck("chain lightning") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("chain lightning")); },
         effect() {}, remove() {}
     },
     {
@@ -16726,7 +16796,8 @@ const tech = {
         description: `<strong>-42%</strong> energy cost, <strong>+25%</strong> fire rate, and higher chain damage retention`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "chain lightning",
-        allowed() { return tech.haveGunCheck("chain lightning") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("chain lightning")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("chain lightning"); },
+        allowed() { return tech.haveGunCheck("chain lightning") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("chain lightning")); },
         effect() {}, remove() {}
     },
     {
@@ -16734,7 +16805,8 @@ const tech = {
         description: `arcs rebound back up the chain for <strong>48%</strong> extra shock damage &amp; brief stun`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "chain lightning",
-        allowed() { return tech.haveGunCheck("chain lightning") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("chain lightning")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("chain lightning"); },
+        allowed() { return tech.haveGunCheck("chain lightning") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("chain lightning")); },
         effect() {}, remove() {}
     },
     {
@@ -16742,7 +16814,8 @@ const tech = {
         description: `<strong>+32%</strong> singularity pull radius, stronger suction, and longer duration`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "black hole launcher",
-        allowed() { return tech.haveGunCheck("black hole launcher") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("black hole launcher")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("black hole launcher"); },
+        allowed() { return tech.haveGunCheck("black hole launcher") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("black hole launcher")); },
         effect() {}, remove() {}
     },
     {
@@ -16750,7 +16823,8 @@ const tech = {
         description: `trapped mobs suffer continuous <strong>thermal damage</strong> while inside the well`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "black hole launcher",
-        allowed() { return tech.haveGunCheck("black hole launcher") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("black hole launcher")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("black hole launcher"); },
+        allowed() { return tech.haveGunCheck("black hole launcher") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("black hole launcher")); },
         effect() {}, remove() {}
     },
     {
@@ -16758,7 +16832,8 @@ const tech = {
         description: `collapsing black holes launch <strong>6</strong> refracted star shards outward`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "black hole launcher",
-        allowed() { return tech.haveGunCheck("black hole launcher") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("black hole launcher")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("black hole launcher"); },
+        allowed() { return tech.haveGunCheck("black hole launcher") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("black hole launcher")); },
         effect() {}, remove() {}
     },
     {
@@ -16766,7 +16841,8 @@ const tech = {
         description: `turrets fire twin bursts and <strong>+1</strong> maximum active turret`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "turret deployer",
-        allowed() { return tech.haveGunCheck("turret deployer") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("turret deployer")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("turret deployer"); },
+        allowed() { return tech.haveGunCheck("turret deployer") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("turret deployer")); },
         effect() {}, remove() {}
     },
     {
@@ -16774,7 +16850,8 @@ const tech = {
         description: `<strong>+40%</strong> turret lock range, <strong>+30%</strong> dart damage, and faster projectile speed`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "turret deployer",
-        allowed() { return tech.haveGunCheck("turret deployer") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("turret deployer")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("turret deployer"); },
+        allowed() { return tech.haveGunCheck("turret deployer") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("turret deployer")); },
         effect() {}, remove() {}
     },
     {
@@ -16782,7 +16859,8 @@ const tech = {
         description: `active turrets emit restorative nano pulses when you stay nearby`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "turret deployer",
-        allowed() { return tech.haveGunCheck("turret deployer") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("turret deployer")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("turret deployer"); },
+        allowed() { return tech.haveGunCheck("turret deployer") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("turret deployer")); },
         effect() {}, remove() {}
     },
     {
@@ -16790,7 +16868,8 @@ const tech = {
         description: `<strong>+35%</strong> platform &amp; wall size and <strong>+33%</strong> longer duration`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "blueprint gun",
-        allowed() { return tech.haveGunCheck("blueprint gun") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("blueprint gun")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("blueprint gun"); },
+        allowed() { return tech.haveGunCheck("blueprint gun") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("blueprint gun")); },
         effect() {}, remove() {}
     },
     {
@@ -16798,7 +16877,8 @@ const tech = {
         description: `player bullets pass cleanly through your fabricated walls while enemy fire is blocked`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "blueprint gun",
-        allowed() { return tech.haveGunCheck("blueprint gun") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("blueprint gun")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("blueprint gun"); },
+        allowed() { return tech.haveGunCheck("blueprint gun") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("blueprint gun")); },
         effect() {}, remove() {}
     },
     {
@@ -16806,7 +16886,8 @@ const tech = {
         description: `<strong>+36%</strong> build speed and <strong>+3</strong> maximum active structures`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "blueprint gun",
-        allowed() { return tech.haveGunCheck("blueprint gun") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("blueprint gun")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("blueprint gun"); },
+        allowed() { return tech.haveGunCheck("blueprint gun") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("blueprint gun")); },
         effect() {}, remove() {}
     },
     {
@@ -16814,7 +16895,8 @@ const tech = {
         description: `flames burn longer and ignite targets for <strong>+55%</strong> spreading burn damage`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "flamethrower",
-        allowed() { return tech.haveGunCheck("flamethrower") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("flamethrower")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("flamethrower"); },
+        allowed() { return tech.haveGunCheck("flamethrower") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("flamethrower")); },
         effect() {}, remove() {}
     },
     {
@@ -16822,7 +16904,8 @@ const tech = {
         description: `<strong>+20%</strong> flame reach, wider spray cone, and stronger airblast push`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "flamethrower",
-        allowed() { return tech.haveGunCheck("flamethrower") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("flamethrower")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("flamethrower"); },
+        allowed() { return tech.haveGunCheck("flamethrower") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("flamethrower")); },
         effect() {}, remove() {}
     },
     {
@@ -16830,7 +16913,8 @@ const tech = {
         description: `burning mobs explode in a fiery pulse when defeated, igniting nearby foes`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "flamethrower",
-        allowed() { return tech.haveGunCheck("flamethrower") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("flamethrower")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("flamethrower"); },
+        allowed() { return tech.haveGunCheck("flamethrower") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("flamethrower")); },
         effect() {}, remove() {}
     },
     {
@@ -16838,7 +16922,8 @@ const tech = {
         description: `sentinels gain <strong>+18%</strong> strike damage for every other active sentinel`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "summon gun",
-        allowed() { return tech.haveGunCheck("summon gun") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("summon gun")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("summon gun"); },
+        allowed() { return tech.haveGunCheck("summon gun") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("summon gun")); },
         effect() {}, remove() {}
     },
     {
@@ -16846,7 +16931,8 @@ const tech = {
         description: `sentinels grow larger, strike harder, and last <strong>+25%</strong> longer`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "summon gun",
-        allowed() { return tech.haveGunCheck("summon gun") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("summon gun")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("summon gun"); },
+        allowed() { return tech.haveGunCheck("summon gun") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("summon gun")); },
         effect() {}, remove() {}
     },
     {
@@ -16854,7 +16940,8 @@ const tech = {
         description: `<strong>+2</strong> max active sentinels and faster summoning cadence`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "summon gun",
-        allowed() { return tech.haveGunCheck("summon gun") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("summon gun")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("summon gun"); },
+        allowed() { return tech.haveGunCheck("summon gun") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("summon gun")); },
         effect() {}, remove() {}
     },
     {
@@ -16862,7 +16949,8 @@ const tech = {
         description: `<strong>+45%</strong> magnetic grab radius and pulls enemy bullets as shrapnel`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "magnet gun",
-        allowed() { return tech.haveGunCheck("magnet gun") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("magnet gun")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("magnet gun"); },
+        allowed() { return tech.haveGunCheck("magnet gun") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("magnet gun")); },
         effect() {}, remove() {}
     },
     {
@@ -16870,7 +16958,8 @@ const tech = {
         description: `launched blocks move <strong>+45%</strong> faster and deal heavy kinetic impact`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "magnet gun",
-        allowed() { return tech.haveGunCheck("magnet gun") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("magnet gun")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("magnet gun"); },
+        allowed() { return tech.haveGunCheck("magnet gun") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("magnet gun")); },
         effect() {}, remove() {}
     },
     {
@@ -16878,7 +16967,8 @@ const tech = {
         description: `hold up to <strong>5</strong> blocks simultaneously and generate a protective orbit shield`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "magnet gun",
-        allowed() { return tech.haveGunCheck("magnet gun") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("magnet gun")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("magnet gun"); },
+        allowed() { return tech.haveGunCheck("magnet gun") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("magnet gun")); },
         effect() {}, remove() {}
     },
     {
@@ -16886,6 +16976,7 @@ const tech = {
         description: `<strong class='color-h'>heal</strong> <strong>1%</strong> of max health each second`,
         descriptionFunction() { return this.description; },
         isNativeModTech: true, maxCount: 3, count: 0, frequency: 2, frequencyDefault: 2,
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isTechPackItemEnabled("t_nanite"); },
         allowed() { return !window.ngonMods || window.ngonMods.isTechPackItemEnabled("t_nanite"); },
         effect() {}, remove() {}
     },
@@ -16894,6 +16985,7 @@ const tech = {
         description: `periodically <strong>zap</strong> and <strong>stun</strong> nearby visible mobs<br>more copies zap more targets faster`,
         descriptionFunction() { return this.description; },
         isNativeModTech: true, maxCount: 3, count: 0, frequency: 2, frequencyDefault: 2,
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isTechPackItemEnabled("t_static"); },
         allowed() { return !window.ngonMods || window.ngonMods.isTechPackItemEnabled("t_static"); },
         effect() {}, remove() {}
     },
@@ -16902,6 +16994,7 @@ const tech = {
         description: `<strong>2</strong> blades orbit you, cutting mobs and chipping bullets`,
         descriptionFunction() { return this.description; },
         isNativeModTech: true, maxCount: 3, count: 0, frequency: 2, frequencyDefault: 2,
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isTechPackItemEnabled("t_shards"); },
         allowed() { return !window.ngonMods || window.ngonMods.isTechPackItemEnabled("t_shards"); },
         effect() {}, remove() {}
     },
@@ -16910,6 +17003,7 @@ const tech = {
         description: `landing fast on a mob slams it with a <strong>shockwave</strong> and bounces you up`,
         descriptionFunction() { return this.description; },
         isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2,
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isTechPackItemEnabled("t_boots"); },
         allowed() { return !window.ngonMods || window.ngonMods.isTechPackItemEnabled("t_boots"); },
         effect() {}, remove() {}
     },
@@ -16918,6 +17012,7 @@ const tech = {
         description: `moving fast generates <strong class='color-f'>energy</strong>`,
         descriptionFunction() { return this.description; },
         isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2,
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isTechPackItemEnabled("t_battery"); },
         allowed() { return !window.ngonMods || window.ngonMods.isTechPackItemEnabled("t_battery"); },
         effect() {}, remove() {}
     },
@@ -16926,7 +17021,8 @@ const tech = {
         description: `absorb <strong>30%</strong> less hit damage when within <strong>300px</strong> of living teammates`,
         descriptionFunction() { return this.description; },
         isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2,
-        allowed() { return !window.ngonMods || window.ngonMods.isTechModuleEnabled("mp_tech"); },
+        isModEnabled() { return tech.isMultiplayerSession() && (!window.ngonMods || window.ngonMods.isTechModuleEnabled("mp_tech")); },
+        allowed() { return tech.isMultiplayerSession() && (!window.ngonMods || window.ngonMods.isTechModuleEnabled("mp_tech")); },
         effect() {}, remove() {}
     },
     {
@@ -16934,7 +17030,8 @@ const tech = {
         description: `share surplus <strong class="color-f">energy</strong> and boost energy recharge near teammates`,
         descriptionFunction() { return this.description; },
         isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2,
-        allowed() { return !window.ngonMods || window.ngonMods.isTechModuleEnabled("mp_tech"); },
+        isModEnabled() { return tech.isMultiplayerSession() && (!window.ngonMods || window.ngonMods.isTechModuleEnabled("mp_tech")); },
+        allowed() { return tech.isMultiplayerSession() && (!window.ngonMods || window.ngonMods.isTechModuleEnabled("mp_tech")); },
         effect() {}, remove() {}
     },
     {
@@ -16942,7 +17039,8 @@ const tech = {
         description: `deal <strong>+14%</strong> bonus damage per living teammate within <strong>360px</strong>`,
         descriptionFunction() { return this.description; },
         isNativeModTech: true, maxCount: 2, count: 0, frequency: 2, frequencyDefault: 2,
-        allowed() { return !window.ngonMods || window.ngonMods.isTechModuleEnabled("mp_tech"); },
+        isModEnabled() { return tech.isMultiplayerSession() && (!window.ngonMods || window.ngonMods.isTechModuleEnabled("mp_tech")); },
+        allowed() { return tech.isMultiplayerSession() && (!window.ngonMods || window.ngonMods.isTechModuleEnabled("mp_tech")); },
         effect() {}, remove() {}
     },
     {
@@ -16950,6 +17048,7 @@ const tech = {
         description: `nail hits trigger <strong>micro-mine blasts</strong> around struck targets`,
         descriptionFunction() { return this.description; },
         isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2,
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isTechModuleEnabled("synergy_tech"); },
         allowed() { return (!window.ngonMods || window.ngonMods.isTechModuleEnabled("synergy_tech")) && (tech.haveGunCheck("nail gun") || tech.haveGunCheck("mine")); },
         effect() {}, remove() {}
     },
@@ -16958,6 +17057,7 @@ const tech = {
         description: `laser and prism attacks refract twin <strong>prismatic beams</strong> into nearby mobs`,
         descriptionFunction() { return this.description; },
         isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2,
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isTechModuleEnabled("synergy_tech"); },
         allowed() { return (!window.ngonMods || window.ngonMods.isTechModuleEnabled("synergy_tech")) && (tech.haveGunCheck("laser") || tech.haveGunCheck("prism")); },
         effect() {}, remove() {}
     },
@@ -16966,6 +17066,7 @@ const tech = {
         description: `shotgun blasts ignite struck mobs with <strong>spreading embers</strong>`,
         descriptionFunction() { return this.description; },
         isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2,
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isTechModuleEnabled("synergy_tech"); },
         allowed() { return (!window.ngonMods || window.ngonMods.isTechModuleEnabled("synergy_tech")) && (tech.haveGunCheck("shotgun") || tech.haveGunCheck("flamethrower")); },
         effect() {}, remove() {}
     },
@@ -16974,6 +17075,7 @@ const tech = {
         description: `missile explosions pull nearby mobs inward into a <strong>micro-singularity</strong>`,
         descriptionFunction() { return this.description; },
         isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2,
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isTechModuleEnabled("synergy_tech"); },
         allowed() { return (!window.ngonMods || window.ngonMods.isTechModuleEnabled("synergy_tech")) && (tech.haveGunCheck("missiles") || tech.haveGunCheck("black hole launcher")); },
         effect() {}, remove() {}
     },
@@ -16982,6 +17084,7 @@ const tech = {
         description: `periodically swap your active weapon &amp; grant <strong>2-3 techs</strong> for the new gun`,
         descriptionFunction() { return this.description; },
         isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2,
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isTechModuleEnabled("chaos_tech"); },
         allowed() { return !window.ngonMods || window.ngonMods.isTechModuleEnabled("chaos_tech"); },
         effect() {}, remove() {}
     },
@@ -16990,6 +17093,7 @@ const tech = {
         description: `<strong>+35%</strong> weapon fire rate, but firing continuously causes brief <strong>overheat stalls</strong>`,
         descriptionFunction() { return this.description; },
         isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2,
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isTechModuleEnabled("overclock_tech"); },
         allowed() { return !window.ngonMods || window.ngonMods.isTechModuleEnabled("overclock_tech"); },
         effect() {}, remove() {}
     },
@@ -16998,7 +17102,8 @@ const tech = {
         description: `charge <strong>+45%</strong> faster and deal <strong>+30%</strong> damage with <strong>+30%</strong> larger splash and knockback`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "reversal red",
-        allowed() { return tech.haveGunCheck("reversal red"); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("gojo"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("reversal red"); },
         effect() {}, remove() {}
     },
     {
@@ -17006,7 +17111,8 @@ const tech = {
         description: `releasing <strong>red</strong> emits an immediate <strong>close-range shockwave</strong> from your fingertip that deflects bullets and blasts foes back`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "reversal red",
-        allowed() { return tech.haveGunCheck("reversal red"); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("gojo"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("reversal red"); },
         effect() {}, remove() {}
     },
     {
@@ -17014,7 +17120,8 @@ const tech = {
         description: `detonations leave a pulsing repulsive core that triggers a <strong>second blast</strong> after <strong>0.6s</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "reversal red",
-        allowed() { return tech.haveGunCheck("reversal red"); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("gojo"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("reversal red"); },
         effect() {}, remove() {}
     },
     {
@@ -17022,7 +17129,8 @@ const tech = {
         description: `<strong>+35%</strong> pull radius and suction force, <strong>+30%</strong> detonation damage, and mobs crushed near the core take <strong>collision damage</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "blue",
-        allowed() { return tech.haveGunCheck("blue"); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("gojo"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("blue"); },
         effect() {}, remove() {}
     },
     {
@@ -17030,7 +17138,8 @@ const tech = {
         description: `releasing <strong>blue</strong> detaches a drifting singularity for <strong>1.5s</strong> that pulls enemies and deflects bullets before detonating`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "blue",
-        allowed() { return tech.haveGunCheck("blue"); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("gojo"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("blue"); },
         effect() {}, remove() {}
     },
     {
@@ -17038,7 +17147,8 @@ const tech = {
         description: `reduce cooldown by <strong>30%</strong> and refund <strong>20%</strong> <strong class="color-f">energy</strong> when detonation hits <strong>2+</strong> enemies`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "blue",
-        allowed() { return tech.haveGunCheck("blue"); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("gojo"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("blue"); },
         effect() {}, remove() {}
     },
     {
@@ -17046,7 +17156,8 @@ const tech = {
         description: `<strong>+30%</strong> void sphere radius and <strong>+38%</strong> piercing void damage`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "hollow purple",
-        allowed() { return tech.haveGunCheck("hollow purple"); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("gojo"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("hollow purple"); },
         effect() {}, remove() {}
     },
     {
@@ -17054,7 +17165,8 @@ const tech = {
         description: `crouch at full charge to unleash an <strong>omnidirectional hollow explosion</strong> centered on you`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "hollow purple",
-        allowed() { return tech.haveGunCheck("hollow purple"); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("gojo"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("hollow purple"); },
         effect() {}, remove() {}
     },
     {
@@ -17062,7 +17174,8 @@ const tech = {
         description: `reduce charge duration by <strong>30%</strong> and cooldown by <strong>20%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "hollow purple",
-        allowed() { return tech.haveGunCheck("hollow purple"); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("gojo"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("hollow purple"); },
         effect() {}, remove() {}
     },
     {
@@ -17070,7 +17183,8 @@ const tech = {
         description: `halve domain activation startup and reduce cooldown by <strong>35%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "unlimited void",
-        allowed() { return tech.haveGunCheck("unlimited void"); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("gojo"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("unlimited void"); },
         effect() {}, remove() {}
     },
     {
@@ -17078,7 +17192,8 @@ const tech = {
         description: `<strong>+75%</strong> void damage over time and <strong>stun</strong> enemies for <strong>2.5s</strong> after the domain ends`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "unlimited void",
-        allowed() { return tech.haveGunCheck("unlimited void"); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("gojo"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("unlimited void"); },
         effect() {}, remove() {}
     },
     {
@@ -17086,7 +17201,8 @@ const tech = {
         description: `extend domain duration by <strong>3s</strong> and restore <strong class="color-f">energy</strong> continuously inside the domain`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "unlimited void",
-        allowed() { return tech.haveGunCheck("unlimited void"); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("gojo"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("unlimited void"); },
         effect() {}, remove() {}
     },
     {
@@ -17094,7 +17210,8 @@ const tech = {
         description: `expand <strong>hairpin</strong> barbed spike radius by <strong>+40%</strong> and boost detonation damage by <strong>+37%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "straw doll",
-        allowed() { return tech.haveGunCheck("straw doll") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("straw doll")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("straw doll"); },
+        allowed() { return tech.haveGunCheck("straw doll") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("straw doll")); },
         effect() {}, remove() {}
     },
     {
@@ -17102,7 +17219,8 @@ const tech = {
         description: `<strong>resonance</strong> chains crimson shock arcs from detonated mobs to nearby foes within <strong>260px</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "straw doll",
-        allowed() { return tech.haveGunCheck("straw doll") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("straw doll")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("straw doll"); },
+        allowed() { return tech.haveGunCheck("straw doll") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("straw doll")); },
         effect() {}, remove() {}
     },
     {
@@ -17110,7 +17228,8 @@ const tech = {
         description: `hammer <strong>4</strong> nails per volley with <strong>30%</strong> faster attack speed`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "straw doll",
-        allowed() { return tech.haveGunCheck("straw doll") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("straw doll")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("straw doll"); },
+        allowed() { return tech.haveGunCheck("straw doll") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("straw doll")); },
         effect() {}, remove() {}
     },
     {
@@ -17118,7 +17237,8 @@ const tech = {
         description: `widen the <strong>black flash</strong> timing spark window and boost <strong>black flash</strong> damage and <strong class="color-f">energy</strong> refund`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "divergent fist",
-        allowed() { return tech.haveGunCheck("divergent fist") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("divergent fist")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("divergent fist"); },
+        allowed() { return tech.haveGunCheck("divergent fist") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("divergent fist")); },
         effect() {}, remove() {}
     },
     {
@@ -17126,7 +17246,8 @@ const tech = {
         description: `<strong>+35%</strong> second impact damage and trigger an extra <strong>third cursed pulse</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "divergent fist",
-        allowed() { return tech.haveGunCheck("divergent fist") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("divergent fist")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("divergent fist"); },
+        allowed() { return tech.haveGunCheck("divergent fist") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("divergent fist")); },
         effect() {}, remove() {}
     },
     {
@@ -17134,7 +17255,8 @@ const tech = {
         description: `hits propel you forward cleanly and reduce attack cooldown by <strong>20%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "divergent fist",
-        allowed() { return tech.haveGunCheck("divergent fist") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("divergent fist")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("divergent fist"); },
+        allowed() { return tech.haveGunCheck("divergent fist") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("divergent fist")); },
         effect() {}, remove() {}
     },
     {
@@ -17142,7 +17264,8 @@ const tech = {
         description: `compress blood <strong>30%</strong> faster and deal <strong>+40%</strong> beam damage`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "piercing blood",
-        allowed() { return tech.haveGunCheck("piercing blood") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("piercing blood")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("piercing blood"); },
+        allowed() { return tech.haveGunCheck("piercing blood") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("piercing blood")); },
         effect() {}, remove() {}
     },
     {
@@ -17150,7 +17273,8 @@ const tech = {
         description: `widen beams by <strong>+35%</strong> and pierce through thin terrain walls cleanly`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "piercing blood",
-        allowed() { return tech.haveGunCheck("piercing blood") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("piercing blood")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("piercing blood"); },
+        allowed() { return tech.haveGunCheck("piercing blood") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("piercing blood")); },
         effect() {}, remove() {}
     },
     {
@@ -17158,7 +17282,8 @@ const tech = {
         description: `extend <strong>flowing red scale</strong> overdrive, increase movement speed, and <strong class="color-h">heal</strong> on beam hits`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "piercing blood",
-        allowed() { return tech.haveGunCheck("piercing blood") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("piercing blood")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("piercing blood"); },
+        allowed() { return tech.haveGunCheck("piercing blood") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("piercing blood")); },
         effect() {}, remove() {}
     },
     {
@@ -17166,7 +17291,8 @@ const tech = {
         description: `reduce command cooldowns by <strong>28%</strong> and lower <strong>"blast away"</strong> <strong class="color-f">energy</strong> cost`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "cursed speech",
-        allowed() { return tech.haveGunCheck("cursed speech") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("cursed speech")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("cursed speech"); },
+        allowed() { return tech.haveGunCheck("cursed speech") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("cursed speech")); },
         effect() {}, remove() {}
     },
     {
@@ -17174,7 +17300,8 @@ const tech = {
         description: `extend <strong>"don't move"</strong> freeze duration, command range, and <strong>+31%</strong> <strong>"blast away"</strong> damage &amp; crush force`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "cursed speech",
-        allowed() { return tech.haveGunCheck("cursed speech") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("cursed speech")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("cursed speech"); },
+        allowed() { return tech.haveGunCheck("cursed speech") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("cursed speech")); },
         effect() {}, remove() {}
     },
     {
@@ -17182,7 +17309,8 @@ const tech = {
         description: `commands leave a delayed <strong>echoing seal</strong> that freezes and damages nearby mobs again`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "cursed speech",
-        allowed() { return tech.haveGunCheck("cursed speech") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("cursed speech")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("cursed speech"); },
+        allowed() { return tech.haveGunCheck("cursed speech") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("cursed speech")); },
         effect() {}, remove() {}
     },
     {
@@ -17190,7 +17318,8 @@ const tech = {
         description: `reduce swap cooldown by <strong>40%</strong> and extend target swap range`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "boogie woogie",
-        allowed() { return tech.haveGunCheck("boogie woogie") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("boogie woogie")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("boogie woogie"); },
+        allowed() { return tech.haveGunCheck("boogie woogie") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("boogie woogie")); },
         effect() {}, remove() {}
     },
     {
@@ -17198,7 +17327,8 @@ const tech = {
         description: `swapping deals <strong>+28%</strong> shockwave damage and <strong>stuns</strong> nearby enemies for <strong>1.25s</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "boogie woogie",
-        allowed() { return tech.haveGunCheck("boogie woogie") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("boogie woogie")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("boogie woogie"); },
+        allowed() { return tech.haveGunCheck("boogie woogie") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("boogie woogie")); },
         effect() {}, remove() {}
     },
     {
@@ -17206,7 +17336,8 @@ const tech = {
         description: `leave a pulsing cursed afterimage at your previous position that deflects bullets and detonates after <strong>2.5s</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "boogie woogie",
-        allowed() { return tech.haveGunCheck("boogie woogie") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || !window.ngonMods || window.ngonMods.isWeaponEnabled("boogie woogie")); },
+        isModEnabled() { return !window.ngonMods || window.ngonMods.isWeaponEnabled("boogie woogie"); },
+        allowed() { return tech.haveGunCheck("boogie woogie") && (!window.ngonMods || window.ngonMods.isWeaponEnabled("boogie woogie")); },
         effect() {}, remove() {}
     },
     // Saitama weapon techs
@@ -17215,7 +17346,8 @@ const tech = {
         description: `normal punch deals <strong>+30%</strong> damage with a sharper impact shockwave`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "normal punch",
-        allowed() { return tech.haveGunCheck("normal punch") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("normal punch"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("saitama"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("normal punch") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("normal punch"))); },
         effect() {}, remove() {}
     },
     {
@@ -17223,7 +17355,8 @@ const tech = {
         description: `reduce <strong>normal punch</strong> cooldown by <strong>30%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "normal punch",
-        allowed() { return tech.haveGunCheck("normal punch") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("normal punch"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("saitama"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("normal punch") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("normal punch"))); },
         effect() {}, remove() {}
     },
     {
@@ -17231,7 +17364,8 @@ const tech = {
         description: `extend <strong>normal punch</strong> shockwave reach and blast radius by <strong>35%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "normal punch",
-        allowed() { return tech.haveGunCheck("normal punch") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("normal punch"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("saitama"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("normal punch") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("normal punch"))); },
         effect() {}, remove() {}
     },
     {
@@ -17239,7 +17373,8 @@ const tech = {
         description: `increase <strong>consecutive normal punches</strong> flurry strike cadence by <strong>+50%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "consecutive normal punches",
-        allowed() { return tech.haveGunCheck("consecutive normal punches") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("consecutive normal punches"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("saitama"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("consecutive normal punches") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("consecutive normal punches"))); },
         effect() {}, remove() {}
     },
     {
@@ -17247,7 +17382,8 @@ const tech = {
         description: `halve continuous <strong class="color-f">energy</strong> drain during <strong>consecutive normal punches</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "consecutive normal punches",
-        allowed() { return tech.haveGunCheck("consecutive normal punches") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("consecutive normal punches"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("saitama"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("consecutive normal punches") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("consecutive normal punches"))); },
         effect() {}, remove() {}
     },
     {
@@ -17255,7 +17391,8 @@ const tech = {
         description: `each <strong>consecutive normal punches</strong> strike hits harder and adds heavy stun knockback`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "consecutive normal punches",
-        allowed() { return tech.haveGunCheck("consecutive normal punches") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("consecutive normal punches"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("saitama"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("consecutive normal punches") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("consecutive normal punches"))); },
         effect() {}, remove() {}
     },
     {
@@ -17263,7 +17400,8 @@ const tech = {
         description: `reduce <strong>serious punch</strong> cooldown by <strong>25%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "serious punch",
-        allowed() { return tech.haveGunCheck("serious punch") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("serious punch"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("saitama"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("serious punch") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("serious punch"))); },
         effect() {}, remove() {}
     },
     {
@@ -17271,7 +17409,8 @@ const tech = {
         description: `widen the <strong>serious punch</strong> shockwave beam by <strong>45%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "serious punch",
-        allowed() { return tech.haveGunCheck("serious punch") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("serious punch"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("saitama"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("serious punch") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("serious punch"))); },
         effect() {}, remove() {}
     },
     {
@@ -17279,7 +17418,8 @@ const tech = {
         description: `unleash an intense point-blank ground-shatter explosion when <strong>serious punch</strong> fires`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "serious punch",
-        allowed() { return tech.haveGunCheck("serious punch") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("serious punch"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("saitama"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("serious punch") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("serious punch"))); },
         effect() {}, remove() {}
     },
     {
@@ -17287,7 +17427,8 @@ const tech = {
         description: `boost <strong>serious sneeze</strong> radial knockback and block-shatter radius by <strong>+35%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "serious sneeze",
-        allowed() { return tech.haveGunCheck("serious sneeze") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("serious sneeze"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("saitama"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("serious sneeze") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("serious sneeze"))); },
         effect() {}, remove() {}
     },
     {
@@ -17295,7 +17436,8 @@ const tech = {
         description: `<strong>serious sneeze</strong> chills and slows all blasted mobs with cosmic frost`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "serious sneeze",
-        allowed() { return tech.haveGunCheck("serious sneeze") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("serious sneeze"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("saitama"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("serious sneeze") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("serious sneeze"))); },
         effect() {}, remove() {}
     },
     {
@@ -17303,7 +17445,8 @@ const tech = {
         description: `reduce <strong>serious sneeze</strong> 75-second cooldown by <strong>25%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "serious sneeze",
-        allowed() { return tech.haveGunCheck("serious sneeze") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("serious sneeze"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("saitama"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("serious sneeze") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("serious sneeze"))); },
         effect() {}, remove() {}
     },
     // Hakari weapon techs
@@ -17312,7 +17455,8 @@ const tech = {
         description: `flick <strong>2</strong> pachinko balls simultaneously on each shot`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "pachinko ball",
-        allowed() { return tech.haveGunCheck("pachinko ball") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("pachinko ball"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("hakari"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("pachinko ball") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("pachinko ball"))); },
         effect() {}, remove() {}
     },
     {
@@ -17320,7 +17464,8 @@ const tech = {
         description: `increase <strong>pachinko ball</strong> projectile speed and max ricochet count by <strong>+4</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "pachinko ball",
-        allowed() { return tech.haveGunCheck("pachinko ball") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("pachinko ball"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("hakari"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("pachinko ball") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("pachinko ball"))); },
         effect() {}, remove() {}
     },
     {
@@ -17328,7 +17473,8 @@ const tech = {
         description: `every <strong>pachinko ball</strong> bounce grants double damage growth`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "pachinko ball",
-        allowed() { return tech.haveGunCheck("pachinko ball") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("pachinko ball"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("hakari"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("pachinko ball") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("pachinko ball"))); },
         effect() {}, remove() {}
     },
     {
@@ -17336,7 +17482,8 @@ const tech = {
         description: `double <strong>slot spin</strong> odds of hitting 3-of-a-kind and rainbow payouts`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "slot spin",
-        allowed() { return tech.haveGunCheck("slot spin") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("slot spin"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("hakari"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("slot spin") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("slot spin"))); },
         effect() {}, remove() {}
     },
     {
@@ -17344,7 +17491,8 @@ const tech = {
         description: `triple-match and rainbow <strong>slot spin</strong> hits heal health and fire a shockwave burst`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "slot spin",
-        allowed() { return tech.haveGunCheck("slot spin") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("slot spin"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("hakari"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("slot spin") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("slot spin"))); },
         effect() {}, remove() {}
     },
     {
@@ -17352,7 +17500,8 @@ const tech = {
         description: `reduce <strong>slot spin</strong> cooldown by <strong>30%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "slot spin",
-        allowed() { return tech.haveGunCheck("slot spin") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("slot spin"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("hakari"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("slot spin") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("slot spin"))); },
         effect() {}, remove() {}
     },
     {
@@ -17360,7 +17509,8 @@ const tech = {
         description: `<strong>riichi reach</strong> grants stronger luck bonus toward <strong>Idle Death Gamble</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "riichi reach",
-        allowed() { return tech.haveGunCheck("riichi reach") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("riichi reach"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("hakari"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("riichi reach") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("riichi reach"))); },
         effect() {}, remove() {}
     },
     {
@@ -17368,7 +17518,8 @@ const tech = {
         description: `reduce <strong>riichi reach</strong> cooldown by <strong>30%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "riichi reach",
-        allowed() { return tech.haveGunCheck("riichi reach") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("riichi reach"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("hakari"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("riichi reach") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("riichi reach"))); },
         effect() {}, remove() {}
     },
     {
@@ -17376,7 +17527,8 @@ const tech = {
         description: `extend <strong>riichi reach</strong> duration by <strong>50%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "riichi reach",
-        allowed() { return tech.haveGunCheck("riichi reach") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("riichi reach"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("hakari"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("riichi reach") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("riichi reach"))); },
         effect() {}, remove() {}
     },
     {
@@ -17384,7 +17536,8 @@ const tech = {
         description: `add <strong>+2</strong> extra domain spins and higher base jackpot odds inside <strong>Idle Death Gamble</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "idle death gamble",
-        allowed() { return tech.haveGunCheck("idle death gamble") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("idle death gamble"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("hakari"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("idle death gamble") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("idle death gamble"))); },
         effect() {}, remove() {}
     },
     {
@@ -17392,7 +17545,8 @@ const tech = {
         description: `<strong>Idle Death Gamble</strong> cooldown ticks down even faster while Jackpot Fever is active`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "idle death gamble",
-        allowed() { return tech.haveGunCheck("idle death gamble") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("idle death gamble"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("hakari"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("idle death gamble") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("idle death gamble"))); },
         effect() {}, remove() {}
     },
     {
@@ -17400,7 +17554,8 @@ const tech = {
         description: `reduce failed domain penalty drain by <strong>50%</strong> and improve base jackpot odds`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "idle death gamble",
-        allowed() { return tech.haveGunCheck("idle death gamble") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("idle death gamble"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("hakari"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("idle death gamble") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("idle death gamble"))); },
         effect() {}, remove() {}
     },
     // Magnus Carlsen weapon techs
@@ -17409,7 +17564,8 @@ const tech = {
         description: `increase <strong>knight's gambit</strong> corner impact blast radius by <strong>45%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "knight's gambit",
-        allowed() { return tech.haveGunCheck("knight's gambit") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("knight's gambit"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("magnus"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("knight's gambit") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("knight's gambit"))); },
         effect() {}, remove() {}
     },
     {
@@ -17417,7 +17573,8 @@ const tech = {
         description: `flick a second mirrored L-path knight alongside <strong>knight's gambit</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "knight's gambit",
-        allowed() { return tech.haveGunCheck("knight's gambit") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("knight's gambit"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("magnus"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("knight's gambit") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("knight's gambit"))); },
         effect() {}, remove() {}
     },
     {
@@ -17425,7 +17582,8 @@ const tech = {
         description: `reduce <strong>knight's gambit</strong> cooldown by <strong>30%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "knight's gambit",
-        allowed() { return tech.haveGunCheck("knight's gambit") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("knight's gambit"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("magnus"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("knight's gambit") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("knight's gambit"))); },
         effect() {}, remove() {}
     },
     {
@@ -17433,7 +17591,8 @@ const tech = {
         description: `boost <strong>Baby Magnus Gambit</strong> colossal shockwave slam damage by <strong>+40%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "baby magnus gambit",
-        allowed() { return tech.haveGunCheck("baby magnus gambit") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("baby magnus gambit"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("magnus"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("baby magnus gambit") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("baby magnus gambit"))); },
         effect() {}, remove() {}
     },
     {
@@ -17441,7 +17600,8 @@ const tech = {
         description: `halve the gambit sacrifice cost and miss self-stumble penalty on <strong>Baby Magnus Gambit</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "baby magnus gambit",
-        allowed() { return tech.haveGunCheck("baby magnus gambit") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("baby magnus gambit"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("magnus"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("baby magnus gambit") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("baby magnus gambit"))); },
         effect() {}, remove() {}
     },
     {
@@ -17449,7 +17609,8 @@ const tech = {
         description: `<strong>Baby Magnus Gambit</strong> stuns survivors longer and widens the golden shockwave`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "baby magnus gambit",
-        allowed() { return tech.haveGunCheck("baby magnus gambit") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("baby magnus gambit"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("magnus"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("baby magnus gambit") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("baby magnus gambit"))); },
         effect() {}, remove() {}
     },
     {
@@ -17457,7 +17618,8 @@ const tech = {
         description: `add an extra wall reflection bounce and longer beam reach to <strong>bishop's diagonal</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "bishop's diagonal",
-        allowed() { return tech.haveGunCheck("bishop's diagonal") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("bishop's diagonal"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("magnus"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("bishop's diagonal") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("bishop's diagonal"))); },
         effect() {}, remove() {}
     },
     {
@@ -17465,7 +17627,8 @@ const tech = {
         description: `fire twin mirrored diagonal beams when activating <strong>bishop's diagonal</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "bishop's diagonal",
-        allowed() { return tech.haveGunCheck("bishop's diagonal") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("bishop's diagonal"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("magnus"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("bishop's diagonal") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("bishop's diagonal"))); },
         effect() {}, remove() {}
     },
     {
@@ -17473,7 +17636,8 @@ const tech = {
         description: `boost <strong>bishop's diagonal</strong> piercing damage by <strong>+28%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "bishop's diagonal",
-        allowed() { return tech.haveGunCheck("bishop's diagonal") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("bishop's diagonal"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("magnus"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("bishop's diagonal") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("bishop's diagonal"))); },
         effect() {}, remove() {}
     },
     {
@@ -17481,7 +17645,8 @@ const tech = {
         description: `summon <strong>rook's castle</strong> with shorter cooldown and reposition safely away on placement`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "rook's castle",
-        allowed() { return tech.haveGunCheck("rook's castle") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("rook's castle"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("magnus"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("rook's castle") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("rook's castle"))); },
         effect() {}, remove() {}
     },
     {
@@ -17489,7 +17654,8 @@ const tech = {
         description: `extend and empower <strong>rook's castle</strong> row &amp; column line bursts (+35% damage)`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "rook's castle",
-        allowed() { return tech.haveGunCheck("rook's castle") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("rook's castle"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("magnus"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("rook's castle") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("rook's castle"))); },
         effect() {}, remove() {}
     },
     {
@@ -17497,7 +17663,8 @@ const tech = {
         description: `extend <strong>rook's castle</strong> duration by <strong>60%</strong> and widen its projectile barrier`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "rook's castle",
-        allowed() { return tech.haveGunCheck("rook's castle") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("rook's castle"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("magnus"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("rook's castle") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("rook's castle"))); },
         effect() {}, remove() {}
     },
     {
@@ -17505,7 +17672,8 @@ const tech = {
         description: `speed up <strong>Checkmate</strong> clock wind-up by <strong>40%</strong> and trim its cooldown`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "checkmate",
-        allowed() { return tech.haveGunCheck("checkmate") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("checkmate"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("magnus"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("checkmate") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("checkmate"))); },
         effect() {}, remove() {}
     },
     {
@@ -17513,7 +17681,8 @@ const tech = {
         description: `<strong>Checkmate</strong> leaves a golden positional aura that heals and refills energy over 6 seconds`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "checkmate",
-        allowed() { return tech.haveGunCheck("checkmate") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("checkmate"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("magnus"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("checkmate") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("checkmate"))); },
         effect() {}, remove() {}
     },
     {
@@ -17521,7 +17690,8 @@ const tech = {
         description: `topple the king harder: boost <strong>Checkmate</strong> damage by <strong>+35%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "checkmate",
-        allowed() { return tech.haveGunCheck("checkmate") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("checkmate"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("magnus"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("checkmate") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("checkmate"))); },
         effect() {}, remove() {}
     },
     // Tank weapon techs
@@ -17530,7 +17700,8 @@ const tech = {
         description: `<strong>cannon</strong> shells pierce shields, deal <strong>+35%</strong> damage, and explode over a wider radius`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "cannon",
-        allowed() { return tech.haveGunCheck("cannon") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("cannon"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("tank"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("cannon") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("cannon"))); },
         effect() {}, remove() {}
     },
     {
@@ -17538,7 +17709,8 @@ const tech = {
         description: `cut <strong>cannon</strong> reload time by <strong>28%</strong> and reduce barrel kickback recoil`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "cannon",
-        allowed() { return tech.haveGunCheck("cannon") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("cannon"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("tank"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("cannon") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("cannon"))); },
         effect() {}, remove() {}
     },
     {
@@ -17546,7 +17718,8 @@ const tech = {
         description: `<strong>cannon</strong> blasts scatter <strong>5</strong> piercing nails on detonation`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "cannon",
-        allowed() { return tech.haveGunCheck("cannon") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("cannon"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("tank"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("cannon") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("cannon"))); },
         effect() {}, remove() {}
     },
     {
@@ -17554,7 +17727,8 @@ const tech = {
         description: `ramming with <strong>treads</strong> stuns struck enemies for <strong>1.5s</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "treads",
-        allowed() { return tech.haveGunCheck("treads") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("treads"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("tank"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("treads") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("treads"))); },
         effect() {}, remove() {}
     },
     {
@@ -17562,7 +17736,8 @@ const tech = {
         description: `extend <strong>treads</strong> ram dash duration by <strong>35%</strong> and reduce cooldown by <strong>35%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "treads",
-        allowed() { return tech.haveGunCheck("treads") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("treads"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("tank"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("treads") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("treads"))); },
         effect() {}, remove() {}
     },
     {
@@ -17570,7 +17745,8 @@ const tech = {
         description: `charging with <strong>treads</strong> deflects incoming mob projectiles at close range`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "treads",
-        allowed() { return tech.haveGunCheck("treads") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("treads"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("tank"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("treads") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("treads"))); },
         effect() {}, remove() {}
     },
     {
@@ -17578,7 +17754,8 @@ const tech = {
         description: `fire <strong>+1</strong> extra rocket per volley and extend <strong>barrage</strong> salvo duration`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "barrage",
-        allowed() { return tech.haveGunCheck("barrage") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("barrage"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("tank"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("barrage") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("barrage"))); },
         effect() {}, remove() {}
     },
     {
@@ -17586,7 +17763,8 @@ const tech = {
         description: `increase <strong>barrage</strong> explosion blast radius by <strong>35%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "barrage",
-        allowed() { return tech.haveGunCheck("barrage") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("barrage"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("tank"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("barrage") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("barrage"))); },
         effect() {}, remove() {}
     },
     {
@@ -17594,7 +17772,8 @@ const tech = {
         description: `reduce <strong>barrage</strong> <strong class="color-f">energy</strong> cost by <strong>25%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "barrage",
-        allowed() { return tech.haveGunCheck("barrage") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("barrage"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("tank"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("barrage") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("barrage"))); },
         effect() {}, remove() {}
     },
     {
@@ -17602,7 +17781,8 @@ const tech = {
         description: `extend <strong>Siege Mode</strong> overdrive duration by <strong>20%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "siege mode",
-        allowed() { return tech.haveGunCheck("siege mode") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("siege mode"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("tank"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("siege mode") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("siege mode"))); },
         effect() {}, remove() {}
     },
     {
@@ -17610,7 +17790,8 @@ const tech = {
         description: `activating <strong>Siege Mode</strong> restores <strong>25%</strong> health and trims cooldown by <strong>25%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "siege mode",
-        allowed() { return tech.haveGunCheck("siege mode") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("siege mode"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("tank"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("siege mode") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("siege mode"))); },
         effect() {}, remove() {}
     },
     {
@@ -17618,7 +17799,8 @@ const tech = {
         description: `accelerate <strong>Siege Mode</strong> raining artillery rate, blast radius, and inflict lingering burn damage`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "siege mode",
-        allowed() { return tech.haveGunCheck("siege mode") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("siege mode"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("tank"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("siege mode") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("siege mode"))); },
         effect() {}, remove() {}
     },
     // Jayden Angulo weapon techs
@@ -17627,7 +17809,8 @@ const tech = {
         description: `hopping pawns leave an exploding trail burst upon passing close to enemies`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "stop distracting me!",
-        allowed() { return tech.haveGunCheck("stop distracting me!") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("stop distracting me!"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("jayden"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("stop distracting me!") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("stop distracting me!"))); },
         effect() {}, remove() {}
     },
     {
@@ -17635,7 +17818,8 @@ const tech = {
         description: `promoted pawns morph into a heavy Rook/Knight shockwave bomb with <strong>+45%</strong> blast radius`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "stop distracting me!",
-        allowed() { return tech.haveGunCheck("stop distracting me!") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("stop distracting me!"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("jayden"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("stop distracting me!") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("stop distracting me!"))); },
         effect() {}, remove() {}
     },
     {
@@ -17643,7 +17827,8 @@ const tech = {
         description: `boost pawn projectile velocity and trim <strong>stop distracting me!</strong> cooldown by <strong>30%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "stop distracting me!",
-        allowed() { return tech.haveGunCheck("stop distracting me!") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("stop distracting me!"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("jayden"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("stop distracting me!") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("stop distracting me!"))); },
         effect() {}, remove() {}
     },
     {
@@ -17651,7 +17836,8 @@ const tech = {
         description: `extend the <strong>Sindarov vs. Gukesh</strong> laptop broadcast by <strong>+3s</strong> and widen its charm radius by <strong>35%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "you should watch the sindarov vs gukesh game!",
-        allowed() { return tech.haveGunCheck("you should watch the sindarov vs gukesh game!") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("you should watch the sindarov vs gukesh game!"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("jayden"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("you should watch the sindarov vs gukesh game!") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("you should watch the sindarov vs gukesh game!"))); },
         effect() {}, remove() {}
     },
     {
@@ -17659,7 +17845,8 @@ const tech = {
         description: `charmed enemies watching the laptop take <strong>+30%</strong> damage and suffer micro-stuns when tapped`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "you should watch the sindarov vs gukesh game!",
-        allowed() { return tech.haveGunCheck("you should watch the sindarov vs gukesh game!") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("you should watch the sindarov vs gukesh game!"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("jayden"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("you should watch the sindarov vs gukesh game!") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("you should watch the sindarov vs gukesh game!"))); },
         effect() {}, remove() {}
     },
     {
@@ -17667,7 +17854,8 @@ const tech = {
         description: `trim <strong>Sindarov vs. Gukesh</strong> cooldown by <strong>30%</strong> and spawn a bonus tactical ring pulse`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "you should watch the sindarov vs gukesh game!",
-        allowed() { return tech.haveGunCheck("you should watch the sindarov vs gukesh game!") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("you should watch the sindarov vs gukesh game!"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("jayden"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("you should watch the sindarov vs gukesh game!") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("you should watch the sindarov vs gukesh game!"))); },
         effect() {}, remove() {}
     },
     {
@@ -17675,7 +17863,8 @@ const tech = {
         description: `reduce <strong>stalemate</strong> cooldown by <strong>30%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "stalemate",
-        allowed() { return tech.haveGunCheck("stalemate") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("stalemate"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("jayden"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("stalemate") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("stalemate"))); },
         effect() {}, remove() {}
     },
     {
@@ -17683,7 +17872,8 @@ const tech = {
         description: `extend <strong>stalemate</strong> freeze &amp; projectile-deflection dome by <strong>+1s</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "stalemate",
-        allowed() { return tech.haveGunCheck("stalemate") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("stalemate"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("jayden"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("stalemate") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("stalemate"))); },
         effect() {}, remove() {}
     },
     {
@@ -17691,7 +17881,8 @@ const tech = {
         description: `restore <strong>20%</strong> health when declaring a <strong>stalemate</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "stalemate",
-        allowed() { return tech.haveGunCheck("stalemate") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("stalemate"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("jayden"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("stalemate") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("stalemate"))); },
         effect() {}, remove() {}
     },
     {
@@ -17699,7 +17890,8 @@ const tech = {
         description: `<strong>free will is a illusion</strong> converts up to <strong>2</strong> nearby enemies at once and widens cast range by <strong>+30%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "free will is a illusion",
-        allowed() { return tech.haveGunCheck("free will is a illusion") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("free will is a illusion"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("jayden"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("free will is a illusion") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("free will is a illusion"))); },
         effect() {}, remove() {}
     },
     {
@@ -17707,7 +17899,8 @@ const tech = {
         description: `converted allies restore <strong>35%</strong> HP and deal <strong>+55%</strong> damage to enemies`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "free will is a illusion",
-        allowed() { return tech.haveGunCheck("free will is a illusion") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("free will is a illusion"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("jayden"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("free will is a illusion") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("free will is a illusion"))); },
         effect() {}, remove() {}
     },
     {
@@ -17715,7 +17908,8 @@ const tech = {
         description: `extend <strong>free will is a illusion</strong> ally control by <strong>+5s</strong> and trim cooldown by <strong>25%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "free will is a illusion",
-        allowed() { return tech.haveGunCheck("free will is a illusion") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("free will is a illusion"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("jayden"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("free will is a illusion") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("free will is a illusion"))); },
         effect() {}, remove() {}
     },
     {
@@ -17723,7 +17917,8 @@ const tech = {
         description: `deploy <strong>50% more</strong> rampaging chess pieces during <strong>I hate chess</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "i hate chess",
-        allowed() { return tech.haveGunCheck("i hate chess") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("i hate chess"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("jayden"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("i hate chess") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("i hate chess"))); },
         effect() {}, remove() {}
     },
     {
@@ -17731,7 +17926,8 @@ const tech = {
         description: `boost <strong>I hate chess</strong> impact blast damage and radius by <strong>+35%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "i hate chess",
-        allowed() { return tech.haveGunCheck("i hate chess") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("i hate chess"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("jayden"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("i hate chess") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("i hate chess"))); },
         effect() {}, remove() {}
     },
     {
@@ -17739,7 +17935,120 @@ const tech = {
         description: `reduce <strong>I hate chess</strong> 2-minute cooldown by <strong>25%</strong>`,
         descriptionFunction() { return this.description; },
         isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "i hate chess",
-        allowed() { return tech.haveGunCheck("i hate chess") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("i hate chess"))); },
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("jayden"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("i hate chess") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("i hate chess"))); },
+        effect() {}, remove() {}
+    },
+    {
+        name: "twin ki volley",
+        description: `<strong>Ki Blast</strong> fires <strong>twin energy bolts</strong> each cast and adds <strong>+2 homing orbs</strong> to Ki Volley`,
+        descriptionFunction() { return this.description; },
+        isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "ki blast",
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("goku"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("ki blast") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("ki blast"))); },
+        effect() {}, remove() {}
+    },
+    {
+        name: "ki siphon",
+        description: `<strong>+0.25</strong> <strong class='energy' data-help='energy'>maxEnergy</strong>; <strong>Ki Blast</strong> &amp; <strong>Ki Volley</strong> hits restore ki on impact`,
+        descriptionFunction() { return this.description; },
+        isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "ki blast",
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("goku"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("ki blast") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("ki blast"))); },
+        effect() { tech.healMaxEnergyBonus = (tech.healMaxEnergyBonus || 0) + 0.25; m.setMaxEnergy?.(false); },
+        remove() { tech.healMaxEnergyBonus = Math.max(0, (tech.healMaxEnergyBonus || 0) - 0.25); m.setMaxEnergy?.(false); }
+    },
+    {
+        name: "hyper barrage",
+        description: `<strong>Ki Blast</strong> fires <strong>38% faster</strong> with +25% velocity and light homing guidance`,
+        descriptionFunction() { return this.description; },
+        isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "ki blast",
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("goku"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("ki blast") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("ki blast"))); },
+        effect() {}, remove() {}
+    },
+    {
+        name: "super kamehameha",
+        description: `<strong>Kamehameha</strong> deals <strong>+35% beam damage &amp; width</strong>; full-charge beams bypass shields and pierce terrain`,
+        descriptionFunction() { return this.description; },
+        isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "kamehameha",
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("goku"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("kamehameha") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("kamehameha"))); },
+        effect() {}, remove() {}
+    },
+    {
+        name: "father-son focus",
+        description: `fire <strong>Kamehameha</strong> freely without rooting in place; moving during the blast adds <strong>+30% damage</strong>`,
+        descriptionFunction() { return this.description; },
+        isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "kamehameha",
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("goku"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("kamehameha") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("kamehameha"))); },
+        effect() {}, remove() {}
+    },
+    {
+        name: "kaioken beam",
+        description: `<strong>+0.45</strong> <strong class='energy' data-help='energy'>maxEnergy</strong>; <strong>Kamehameha</strong> charges <strong>28% faster</strong> and scales beam damage with bonus maxEnergy`,
+        descriptionFunction() { return this.description; },
+        isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "kamehameha",
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("goku"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("kamehameha") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("kamehameha"))); },
+        effect() { tech.healMaxEnergyBonus = (tech.healMaxEnergyBonus || 0) + 0.45; m.setMaxEnergy?.(false); },
+        remove() { tech.healMaxEnergyBonus = Math.max(0, (tech.healMaxEnergyBonus || 0) - 0.45); m.setMaxEnergy?.(false); }
+    },
+    {
+        name: "aftershock blink",
+        description: `<strong>Instant Transmission</strong> arrival shockwave deals <strong>+50% damage &amp; radius</strong> and deflects enemy bullets`,
+        descriptionFunction() { return this.description; },
+        isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "instant transmission",
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("goku"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("instant transmission") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("instant transmission"))); },
+        effect() {}, remove() {}
+    },
+    {
+        name: "zanzoken mastery",
+        description: `reduce <strong>Instant Transmission</strong> &amp; <strong>Ki Decoy</strong> cooldowns by <strong>30%</strong> with longer mirage afterimages`,
+        descriptionFunction() { return this.description; },
+        isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "instant transmission",
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("goku"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("instant transmission") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("instant transmission"))); },
+        effect() {}, remove() {}
+    },
+    {
+        name: "kai-to-kai warp",
+        description: `<strong>+0.35</strong> <strong class='energy' data-help='energy'>maxEnergy</strong>; extend <strong>Instant Transmission</strong> blink range &amp; empowered window by <strong>+50%</strong>`,
+        descriptionFunction() { return this.description; },
+        isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "instant transmission",
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("goku"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("instant transmission") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("instant transmission"))); },
+        effect() { tech.healMaxEnergyBonus = (tech.healMaxEnergyBonus || 0) + 0.35; m.setMaxEnergy?.(false); },
+        remove() { tech.healMaxEnergyBonus = Math.max(0, (tech.healMaxEnergyBonus || 0) - 0.35); m.setMaxEnergy?.(false); }
+    },
+    {
+        name: "planetary genki",
+        description: `<strong>+0.60</strong> <strong class='energy' data-help='energy'>maxEnergy</strong>; <strong>Spirit Bomb</strong> charges <strong>35% faster</strong> and absorbs incoming enemy bullets`,
+        descriptionFunction() { return this.description; },
+        isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "spirit bomb",
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("goku"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("spirit bomb") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("spirit bomb"))); },
+        effect() { tech.healMaxEnergyBonus = (tech.healMaxEnergyBonus || 0) + 0.6; m.setMaxEnergy?.(false); },
+        remove() { tech.healMaxEnergyBonus = Math.max(0, (tech.healMaxEnergyBonus || 0) - 0.6); m.setMaxEnergy?.(false); }
+    },
+    {
+        name: "universal spirit bomb",
+        description: `<strong>Spirit Bomb</strong> gains <strong>+40% radius &amp; +35% damage</strong> and leaves a lingering damage crater for 2s`,
+        descriptionFunction() { return this.description; },
+        isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "spirit bomb",
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("goku"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("spirit bomb") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("spirit bomb"))); },
+        effect() {}, remove() {}
+    },
+    {
+        name: "gravity well",
+        description: `<strong>Spirit Bomb</strong> pulls nearby mobs inward while channeling and in flight`,
+        descriptionFunction() { return this.description; },
+        isGunTech: true, isNativeModTech: true, maxCount: 1, count: 0, frequency: 2, frequencyDefault: 2, requires: "spirit bomb",
+        isModEnabled() { return typeof m === "undefined" || !m.classSystem || !m.classSystem.isClassModEnabled || m.classSystem.isClassModEnabled("goku"); },
+        allowed() { return this.isModEnabled() && tech.haveGunCheck("spirit bomb") && ((typeof build !== "undefined" && (build.isExperimentSelection || build.isExperimentRun)) || (typeof m !== "undefined" && m.classSystem && m.classSystem.hasClassAbilityAccess && m.classSystem.hasClassAbilityAccess("spirit bomb"))); },
         effect() {}, remove() {}
     }
     ],
@@ -17757,6 +18066,13 @@ const tech = {
         chaosBanner: "",
         chaosBannerT: 0,
         overclock: { heat: 0, overheated: false, stallLeft: 0 }
+    },
+    isMultiplayerSession() {
+        if (typeof window === "undefined" || !window.ngonMP || !window.ngonMP.S) return false;
+        const S = window.ngonMP.S;
+        if (S.solo) return false;
+        if (typeof window.ngonMP.hasPeers === "function") return !!window.ngonMP.hasPeers();
+        return typeof window.ngonMP.getPeers === "function" && window.ngonMP.getPeers().length > 0;
     },
     modTechCount(name) {
         for (let i = 0; i < tech.tech.length; i++) {
@@ -17985,7 +18301,7 @@ const tech = {
         // 2. Multiplayer Tech
         S.shieldLinks.length = 0;
         S.energyLinks.length = 0;
-        const mpTechEnabled = !nm || (typeof nm.isTechModuleEnabled === "function" && nm.isTechModuleEnabled("mp_tech"));
+        const mpTechEnabled = tech.isMultiplayerSession() && (!nm || (typeof nm.isTechModuleEnabled === "function" && nm.isTechModuleEnabled("mp_tech")));
         if (mpTechEnabled) {
             const mpPeers = (typeof window !== "undefined" && window.ngonMP && window.ngonMP.S && window.ngonMP.S.inGame && !window.ngonMP.S.solo && typeof window.ngonMP.getPeers === "function")
                 ? window.ngonMP.getPeers().filter((p) => p && p.alive && !p.dead && !p.downed && p.cur)

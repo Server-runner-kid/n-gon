@@ -1625,8 +1625,12 @@ const powerUps = {
                 optionLengthNoDuplicates = 0
                 for (let i = 0; i < tech.tech.length; i++) {
                     if (tech.tech[i].count < tech.tech[i].maxCount && tech.tech[i].allowed() && !tech.tech[i].isBanished && !mpBanned("tech", tech.tech[i].name)) {
-                        if (tech.tech[i].frequency > 0) optionLengthNoDuplicates++
-                        for (let j = 0, len = tech.tech[i].frequency; j < len; j++) options.push(i);
+                        const cs = typeof m !== "undefined" ? m.classSystem : null;
+                        const freqMult = (cs && typeof cs.getGokuMaxEnergyTechFreqMult === "function") ? cs.getGokuMaxEnergyTechFreqMult(tech.tech[i]) : 1;
+                        const baseFreq = tech.tech[i].frequency || 0;
+                        const effFreq = freqMult !== 1 ? Math.ceil(baseFreq * freqMult) : baseFreq;
+                        if (effFreq > 0) optionLengthNoDuplicates++
+                        for (let j = 0; j < effFreq; j++) options.push(i);
                     }
                 }
                 function removeOption(index) {

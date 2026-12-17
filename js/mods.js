@@ -901,6 +901,7 @@
     ["hakari", "Hakari", "Passive: Gambler's Luck · Field: Shutter Gate · Kit: Pachinko Ball, Slot Spin, Riichi Reach, Idle Death Gamble · Diff: +10%", "cls_hakari", "Fever Class"],
     ["magnus", "Magnus Carlsen", "Passive: Calculation · Field: Positional Play · Kit: Knight's & Baby Magnus Gambit, Bishop, Rook, Checkmate · Diff: +10%", "cls_magnus", "Grandmaster"],
     ["jayden", "Jayden Angulo", "Passives: I'm not playing chess! (+75% Diff) & Easily Distracted · Field: Chess Obsession · Kit: Stop Distracting Me!, Fork, Stalemate, \"I hate chess\"", "cls_jayden", "Chaos Chess"],
+    ["goku", "Goku", "Passives: Balanced Martial Artist (+20% Diff, 1.45x Ki Regen, 1.5x Max/Start Energy) · Field: Ki Ascension (SSJ1–UI) · Kit: Ki Blast, Kamehameha, Instant Transmission, Spirit Bomb", "cls_goku", "Saiyan Ki"],
   ];
 
   NM.BOSS_ITEMS = [
@@ -1218,7 +1219,7 @@
     id: "class_skins",
     name: "Classes",
     cat: "classes",
-    src: "13 Playstyle Classes (Max 1)",
+    src: "14 Playstyle Classes (Max 1)",
     desc: "Spawns a Level-0 Class Selection Orb letting each player pick at most 1 transformative class.",
     settings: {
       cls_glass_cannon: { type: "toggle", label: "Glass Cannon", def: true, hidden: true },
@@ -1234,10 +1235,11 @@
       cls_hakari: { type: "toggle", label: "Hakari", def: true, hidden: true },
       cls_magnus: { type: "toggle", label: "Magnus Carlsen", def: true, hidden: true },
       cls_jayden: { type: "toggle", label: "Jayden Angulo", def: true, hidden: true },
+      cls_goku: { type: "toggle", label: "Goku", def: true, hidden: true },
       presetClass: {
         type: "select",
         label: "Lobby Class Override",
-        options: ["none", "glass_cannon", "drone_swarm", "tank", "vampire", "ghost", "gambler", "sniper", "medic", "gojo", "saitama", "hakari", "magnus", "jayden"],
+        options: ["none", "glass_cannon", "drone_swarm", "tank", "vampire", "ghost", "gambler", "sniper", "medic", "gojo", "saitama", "hakari", "magnus", "jayden", "goku"],
         def: "none",
       },
     },

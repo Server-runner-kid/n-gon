@@ -1023,7 +1023,7 @@ ${b.guns[b.inventory[i]].descriptionFunction()}</div> </div>`
         if (isExperiment) {
             build.populateGrid()
             // build.updateExperimentText()
-            document.getElementById("tech-0").scrollIntoView(); //scroll to the first tech after sorting
+            document.getElementById("tech-0")?.scrollIntoView(); //scroll to the first tech after sorting
         } else {
             build.generatePauseRight() //makes the right side of the pause menu with the tech            
         }
@@ -1162,7 +1162,7 @@ ${b.guns[b.inventory[i]].descriptionFunction()}</div> </div>`
                 document.getElementById("field-" + m.fieldMode).classList.remove("build-field-selected");
                 m.setField(index)
                 document.getElementById("field-" + index).classList.add("build-field-selected");
-                document.getElementById("tech-150").focus();
+                document.getElementById("tech-150")?.focus();
             } else if (m.fieldMode === 4) {
                 const i = 4 //update experiment text
                 m.fieldUpgrades[4].nextMode()
@@ -1190,6 +1190,7 @@ ${b.guns[b.inventory[i]].descriptionFunction()}</div> </div>`
     updateExperimentText(isAllowed = false) {
         for (let i = 0, len = tech.tech.length; i < len; i++) {
             const techID = document.getElementById("tech-" + i)
+            if (!techID) continue;
             if ((!tech.tech[i].isJunk || localSettings.isJunkExperiment) && !tech.tech[i].isLore) {
                 if (tech.tech[i].allowed() || isAllowed || tech.tech[i].count > 0) {
                     if (tech.tech[i].isFieldTech) {
@@ -1296,6 +1297,7 @@ ${b.guns[b.inventory[i]].descriptionFunction()}</div> </div>`
         }
         for (let i = 0, len = tech.tech.length; i < len; i++) {
             if ((!tech.tech[i].isJunk || localSettings.isJunkExperiment) && !tech.tech[i].isLore) {
+                if (tech.tech[i].isModEnabled && !tech.tech[i].isModEnabled()) continue
                 if (isBannedItem("tech", tech.tech[i].name)) continue
                 if ((tech.tech[i].allowed() || tech.tech[i].count > 0) && (!tech.tech[i].isInstant || localSettings.isJunkExperiment)) { // || tech.tech[i].name === "+1 cardinality") { //|| tech.tech[i].name === "leveraged investment"
                     text += `<div id="tech-${i}" class="experiment-grid-module card-background ${tech.tech[i].count ? "build-tech-selected" : ""}" onclick="build.choosePowerUp(${i},'tech')">`

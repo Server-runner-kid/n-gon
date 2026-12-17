@@ -4758,58 +4758,59 @@ html, body {
         width: min(320px, calc(50vw - 14px));
         font-size: 1em;
     }
-    #health,
-    #health-bg,
-    #defense-bar {
-        left: 8px;
-        transform-origin: top left;
-        transform: scale(0.72);
-    }
-    #defense-bar {
-        top: 6px;
-    }
-    #health,
-    #health-bg {
-        top: 12px;
-    }
-    #field {
-        left: 8px;
-        top: 30px;
-        font-size: 13px;
-        line-height: 115%;
-    }
-    #guns {
-        left: 8px;
-        top: 48px;
-        font-size: 13px;
-        line-height: 118%;
-        padding: 3px 5px;
-    }
-    #guns > div {
-        padding: 5px 8px;
-        margin-bottom: 4px;
-        min-height: 28px;
-    }
-    #guns > div:last-child {
-        margin-bottom: 0;
-    }
-    #right-HUD,
-    #right-HUD-constraint {
-        top: 8px;
-        right: 8px;
-        font-size: 11.5px;
-        opacity: 0.28;
-    }
-    #text-log {
-        left: auto;
-        right: 8px;
-        top: 48px;
-        bottom: auto;
-        max-width: min(260px, 52vw);
-        font-size: 0.8em;
-        padding: 5px 8px;
-        text-align: right;
-    }
+}
+
+body.ngon-mobile-hud #health,
+body.ngon-mobile-hud #health-bg,
+body.ngon-mobile-hud #defense-bar {
+    left: 8px;
+    transform-origin: top left;
+    transform: scale(0.72);
+}
+body.ngon-mobile-hud #defense-bar {
+    top: 6px;
+}
+body.ngon-mobile-hud #health,
+body.ngon-mobile-hud #health-bg {
+    top: 12px;
+}
+body.ngon-mobile-hud #field {
+    left: 8px;
+    top: 30px;
+    font-size: 13px;
+    line-height: 115%;
+}
+body.ngon-mobile-hud #guns {
+    left: 8px;
+    top: 48px;
+    font-size: 13px;
+    line-height: 118%;
+    padding: 3px 5px;
+}
+body.ngon-mobile-hud #guns > div {
+    padding: 5px 8px;
+    margin-bottom: 4px;
+    min-height: 28px;
+}
+body.ngon-mobile-hud #guns > div:last-child {
+    margin-bottom: 0;
+}
+body.ngon-mobile-hud #right-HUD,
+body.ngon-mobile-hud #right-HUD-constraint {
+    top: 8px;
+    right: 8px;
+    font-size: 11.5px;
+    opacity: 0.28;
+}
+body.ngon-mobile-hud #text-log {
+    left: auto;
+    right: 8px;
+    top: 48px;
+    bottom: auto;
+    max-width: min(260px, 52vw);
+    font-size: 0.8em;
+    padding: 5px 8px;
+    text-align: right;
 }
 
 @media (max-width: 640px) and (orientation: portrait) {
